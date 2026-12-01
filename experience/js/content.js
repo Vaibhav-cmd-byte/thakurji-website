@@ -21,6 +21,8 @@ const KG = [
   { label: '1 kg', q: 1000 }, { label: '2 kg', q: 2000 },
 ];
 
+// two sweets on one tray, each with its own price
+const KGV = (short, name, price) => KG.slice(0, 3).map((o) => ({ label: `${short} ${o.label}`, q: o.q, name, price }));
 const PCS = (n) => n.map((q) => ({ label: `${q} pcs`, q }));
 
 // where: 'counter' = main glass counter trays, 'bowls' = syrup counter, 'halwai' = halwai corner
@@ -35,10 +37,14 @@ export const PRODUCTS = [
     desc: 'An assorted kilo of our everyday favourites — peda, barfi, rolls and laddu in one box.' },
   { id: 'dfmix', where: 'counter', name: 'Dry Fruit Mix', hi: 'ड्राई फ्रूट मिक्स', tag: 'Rich & royal', img: 'dfmix.jpg', unit: 'kg', price: 1400, opts: KG,
     desc: 'Cashew, almond and pistachio sweets made with dry fruits and ghee — our richest box.' },
-  { id: 'motichoor', where: 'counter', name: 'Motichoor Laddu', hi: 'मोतीचूर लड्डू', tag: 'Festival favourite', img: 'motichoor.jpg', unit: 'kg', price: null, opts: KG,
-    desc: 'Tiny ghee-fried pearls bound together and finished with a silver leaf.' },
-  { id: 'besan', where: 'counter', name: 'Besan Laddu', hi: 'बेसन लड्डू', tag: 'Classic', img: 'besan.jpg', unit: 'kg', price: null, opts: KG,
-    desc: 'Roasted gram flour rounds, hand-shaped and finished in clarified ghee.' },
+  { id: 'boondi', where: 'counter', name: 'Boondi Ladoo', hi: 'बूंदी लड्डू', tag: 'Festival favourite', img: 'boondi.jpg', unit: 'kg', price: 540, price2: 640,
+    opts: [...KGV('Boondi', 'Boondi Ladoo', 540), ...KGV('Mewa', 'Mewa Boondi Ladoo', 640)],
+    desc: 'Ghee-fried boondi pearls rolled by hand. Mewa Boondi adds cashew, almond and melon seeds.' },
+  { id: 'besan', where: 'counter', name: 'Besan Ladoo', hi: 'बेसन लड्डू', tag: 'Classic', img: 'besan.jpg', unit: 'kg', price: 500, price2: 640,
+    opts: [...KGV('Besan', 'Besan Ladoo', 500), ...KGV('Mewa', 'Mewa Besan Ladoo', 640)],
+    desc: 'Roasted gram flour rounds, hand-shaped in clarified ghee. Mewa Besan is packed with dry fruits.' },
+  { id: 'peda', where: 'counter', name: 'Kesariya Peda', hi: 'केसरिया पेड़ा', tag: 'Saffron & khoya', img: null, unit: 'kg', price: 580, opts: KG,
+    desc: 'Slow-cooked khoya with real kesar and cardamom, pressed by hand and topped with pistachio.' },
   { id: 'dryfruit', where: 'counter', name: 'Dry Fruit Laddu', hi: 'ड्राई फ्रूट लड्डू', tag: 'Nutty & rich', img: 'dryfruit.jpg', unit: 'kg', price: null, opts: KG,
     desc: 'Whole almonds, cashews and pistachios, bound in ghee and honey.' },
   { id: 'mewa', where: 'counter', name: 'Mewa Bite', hi: 'मेवा बाइट', tag: '₹40 a piece · 15 days shelf life', img: 'mewa.jpg', unit: 'pc', price: 40,
@@ -57,7 +63,14 @@ export const PRODUCTS = [
   { id: 'rasmalai', where: 'bowls', name: 'Rasmalai', hi: 'रसमलाई', tag: 'Chilled', img: null, unit: 'pc', price: 40, opts: PCS([2, 4, 8, 12]),
     desc: 'Flat chhena discs resting in thick saffron milk, topped with pistachio.' },
 
+  { id: 'thali', where: 'gift', name: 'Chhapan Bhog Thali', hi: 'छप्पन भोग थाली', tag: '56 offerings', img: null, unit: 'thali', price: 1700,
+    opts: [ { label: '1 thali', q: 1 }, { label: '2 thalis', q: 2 } ],
+    desc: 'Fifty-six sweets and savouries arranged on one thali — for puja, Annakoot and big family occasions.' },
+
   { id: 'kachaudi', where: 'halwai', name: 'Kachaudi Sabji', hi: 'कचौड़ी सब्ज़ी', tag: '4 pieces a plate', img: null, unit: 'plate', price: 70,
     opts: [ { label: '1 plate', q: 1 }, { label: '2 plates', q: 2 }, { label: '4 plates', q: 4 } ],
     desc: 'Four hot, flaky kachaudis with aloo sabji — straight from the kadhai.' },
 ];
+
+// Baina box for weddings: customised, so it is an enquiry only (WhatsApp)
+export const BAINA = { name: 'Baina Box', hi: 'बैना बॉक्स', desc: 'Customised wedding baina boxes — your choice of sweets, quantity and packing. Price on request.' };
