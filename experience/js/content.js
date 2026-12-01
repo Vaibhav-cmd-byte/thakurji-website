@@ -31,8 +31,6 @@ export const PRODUCTS = [
     desc: 'Hot, crisp saffron-syrup coils, served with malai rabri and a scatter of pistachio.' },
   { id: 'kaju', where: 'counter', name: 'Kaju Katli', hi: 'काजू कतली', tag: 'Most gifted', img: null, unit: 'kg', price: 1200, opts: KG,
     desc: 'Thin cashew diamonds with a silver leaf finish — the box everyone hopes to receive.' },
-  { id: 'barfi', where: 'counter', name: 'Chequered Barfi', hi: 'चेकर्ड बर्फी', tag: 'Premium', img: 'barfi.jpg', unit: 'kg', price: 1200, opts: KG,
-    desc: 'Three-layer barfi — pistachio, saffron and cardamom — topped with almond.' },
   { id: 'mix', where: 'counter', name: 'Mix Mithai', hi: 'मिक्स मिठाई', tag: 'A bit of everything', img: 'mix.jpg', unit: 'kg', price: 640, opts: KG,
     desc: 'An assorted kilo of our everyday favourites — peda, barfi, rolls and laddu in one box.' },
   { id: 'dfmix', where: 'counter', name: 'Dry Fruit Mix', hi: 'ड्राई फ्रूट मिक्स', tag: 'Rich & royal', img: 'dfmix.jpg', unit: 'kg', price: 1400, opts: KG,
@@ -63,7 +61,7 @@ export const PRODUCTS = [
   { id: 'rasmalai', where: 'bowls', name: 'Rasmalai', hi: 'रसमलाई', tag: 'Chilled', img: null, unit: 'pc', price: 40, opts: PCS([2, 4, 8, 12]),
     desc: 'Flat chhena discs resting in thick saffron milk, topped with pistachio.' },
 
-  { id: 'thali', where: 'gift', name: 'Chhapan Bhog Thali', hi: 'छप्पन भोग थाली', tag: '56 offerings', img: null, unit: 'thali', price: 1700,
+  { id: 'thali', where: 'gift', name: 'Chhapan Bhog Thali', hi: 'छप्पन भोग थाली', tag: '56 offerings', img: 'chhappan.jpg', unit: 'thali', price: 1700,
     opts: [ { label: '1 thali', q: 1 }, { label: '2 thalis', q: 2 } ],
     desc: 'Fifty-six sweets and savouries arranged on one thali — for puja, Annakoot and big family occasions.' },
 

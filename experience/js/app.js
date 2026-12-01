@@ -643,13 +643,15 @@ function legacy(images) {
     const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
     const p = plane(w, h, new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 }), x + 0.045, y, z, Math.PI / 2, g); return p;
   };
-  if (images.logo) frame(images.logo, 0.75, 0.73, -4.85, 1.85);
-  if (images.news) frame(images.news, 0.86, 0.49, -3.75, 2.05);
-  if (images.imarti) frame(images.imarti, 0.42, 0.72, -5.95, 1.95);
+  if (images.thakurji) frame(images.thakurji, 0.62, 0.93, -4.85, 1.98);
+  if (images.news) frame(images.news, 0.8, 0.45, -3.98, 2.05);
+  if (images.chhappan) frame(images.chhappan, 0.56, 0.64, -5.68, 2.0);
   const est = signTex(600, 150, '#5A1327', [{ t: 'Now open on Birhana Road', f: 'italic 600 44px "Cormorant Garamond"', c: '#E4CA84', y: 0.52 }]);
   plane(0.8, 0.2, basicTex(est), x + 0.045, 1.28, -4.85, Math.PI / 2, g);
-  // marigold garland around the founder-photo frame
-  for (let i = 0; i < 26; i++) { const a = i / 25 * Math.PI; const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.035, 1), i % 2 ? T.kesar : T.motichoor); f.position.set(x + 0.08, 2.24 - Math.sin(a) * 0.45, -4.85 - Math.cos(a) * 0.42); g.add(f); }
+  // marigold mala on Thakur Ji's frame
+  const n = 34;
+  for (let k = 0; k < n; k++) { const a = k / (n - 1) * Math.PI; const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.03, 1), k % 2 ? T.kesar : T.motichoor);
+    f.position.set(x + 0.09, 2.44 - Math.sin(a) * 0.55, -4.85 - Math.cos(a) * 0.34); f.castShadow = true; g.add(f); }
 }
 
 function gifting() {
@@ -791,7 +793,6 @@ function buildUI() {
   panel('bill', `<div class="kick">07 · Aapka bill</div><h2>Thakur Ji ne <em>bill bana diya.</em></h2><div id="memo"></div>`);
   panel('visit', `<div class="kick">08 · Milne aaiye</div><h2>Birhana Road pe, <em>aapka intezaar.</em></h2>
     <p class="info">${SHOP.address}<br><b>Open</b> ${SHOP.hours}<br><b>Call</b> <a style="color:inherit" href="tel:+91${SHOP.phones[0].replace(/\s/g, '')}">${SHOP.phones[0]}</a> · <a style="color:inherit" href="tel:+91${SHOP.phones[1].replace(/\s/g, '')}">${SHOP.phones[1]}</a></p>
-    <iframe class="map" id="map" title="Map to Thakur Ji Sweets" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     <div class="btns"><a class="btn fill" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP.mapsQuery)}" target="_blank" rel="noopener">Show me the way</a>
     <a class="btn" href="${SHOP.instagram}" target="_blank" rel="noopener">Instagram</a><a class="btn" href="../">Main site</a></div>`, true);
 
@@ -879,7 +880,6 @@ function frame(now) {
   $('#bar').style.width = (p * 100).toFixed(2) + '%';
   const ci = CHAPTERS.reduce((acc, [, at], i) => (p >= at - 0.03 ? i : acc), 0);
   [...$('#rail').children].forEach((b, i) => b.classList.toggle('on', i === ci));
-  if (!mapLoaded && p > 0.87) { mapLoaded = true; $('#map').src = `https://maps.google.com/maps?q=${encodeURIComponent(SHOP.mapsQuery)}&z=16&output=embed`; }
 
   for (const f of animated) f(t, dt, p);
   renderer.render(scene, camera);
@@ -893,8 +893,8 @@ async function boot() {
     Promise.all(['700 40px "Tiro Devanagari Hindi"', 'italic 600 40px "Cormorant Garamond"', '700 40px "Cormorant Garamond"', '800 20px Manrope', '700 20px Manrope'].map((f) => document.fonts.load(f, 'ठाकुर Thakur'))),
     new Promise((r) => setTimeout(r, 3000)),
   ]);
-  const [logo, news, imarti] = await Promise.all([loadImg(IMG + 'logo.jpg'), loadImg(IMG + 'news.jpg'), loadImg(IMG + 'imarti.jpg'), fontsReady]);
-  sky(); lights(); street(); facade(logo); neighbours(); shutter(logo); interior(); shelves(); counter(); bowlsCounter(); halwai(); legacy({ logo, news, imarti }); gifting();
+  const [logo, news, thakurji, chhappan] = await Promise.all([loadImg(IMG + 'logo.jpg'), loadImg(IMG + 'news.jpg'), loadImg(IMG + 'thakurji.jpg'), loadImg(IMG + 'chhappan.jpg'), fontsReady]);
+  sky(); lights(); street(); facade(logo); neighbours(); shutter(logo); interior(); shelves(); counter(); bowlsCounter(); halwai(); legacy({ news, thakurji, chhappan }); gifting();
   buildUI(); resize(); readScroll(); cur = target;
   // compile shaders before revealing
   renderer.compile(scene, camera);
