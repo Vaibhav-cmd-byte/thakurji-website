@@ -50,7 +50,8 @@ export const PRODUCTS = [
     opts: [ { label: 'Choco × 6', q: 6, variant: 'Choco' }, { label: 'Kaju × 6', q: 6, variant: 'Kaju' },
             { label: 'Choco × 12', q: 12, variant: 'Choco' }, { label: 'Kaju × 12', q: 12, variant: 'Kaju' } ],
     desc: 'Little dry-fruit bites, about 30 g each — chocolate in a brown wrapper or cashew in gold foil.' },
-  { id: 'ghewar', where: 'counter', name: 'Rajasthani Ghewar', hi: 'घेवर', tag: 'Seasonal', img: 'ghewar.jpg', unit: 'kg', price: null, opts: KG,
+  { id: 'ghewar', where: 'counter', name: 'Rajasthani Ghewar', hi: 'घेवर', tag: 'On order · special occasions', img: 'ghewar.jpg', unit: 'kg', price: null, note: 'Available on order',
+    opts: [ { label: 'Enquire on WhatsApp', enquire: 'Namaste! I want to order Rajasthani Ghewar. Please share availability.' } ],
     desc: 'Honeycomb-textured disc, finished with rabri, pistachio and silver leaf.' },
 
   { id: 'gulab', where: 'bowls', name: 'Gulab Jamun', hi: 'गुलाब जामुन', tag: 'Served warm', img: null, unit: 'pc', price: 30, opts: PCS([2, 4, 8, 12]),

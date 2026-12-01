@@ -462,7 +462,7 @@ function pyramid(rad, w, d, layers) {
 const unitWord = (u) => (u === 'pc' ? 'piece' : u === 'plate' ? 'plate' : u === 'thali' ? 'thali' : 'kg');
 const priceRange = (p, fmt) => (p.price2 ? `${fmt(p.price)}–${fmt(p.price2).replace('₹', '')}` : fmt(p.price));
 function priceTag(p) {
-  const priceTxt = p.price ? `${priceRange(p, (n) => '₹' + n)} / ${unitWord(p.unit)}` : 'Price at counter';
+  const priceTxt = p.price ? `${priceRange(p, (n) => '₹' + n)} / ${unitWord(p.unit)}` : (p.note || 'Price at counter');
   return signTex(320, 180, '#fffaf0', [
     { t: p.hi, f: '700 46px "Tiro Devanagari Hindi"', c: '#5A1327', y: 0.33 },
     { t: p.name.toUpperCase(), f: '800 20px Manrope', c: '#243F2C', y: 0.6 },
@@ -765,12 +765,12 @@ function buildUI() {
     <p>Keep scrolling and the shutter rises with you. The smell of pure desi ghee reaches the door first.</p>`, true);
   const card = (p, i, group, label, dark) => {
     const gi = group.indexOf(p);
-    const priceTxt = p.price ? `${priceRange(p, rupee)} <small>/ ${unitWord(p.unit)}</small>` : `<small>Price at counter — ask us on WhatsApp</small>`;
+    const priceTxt = p.price ? `${priceRange(p, rupee)} <small>/ ${unitWord(p.unit)}</small>` : `<small>${p.note || 'Price at counter — ask us on WhatsApp'}</small>`;
     const pic = p.img ? `<img src="${IMG + p.img}" alt="${p.name}" loading="lazy">` : `<div class="ph">${p.hi}</div>`;
     const d = panel('p-' + p.id, `<div class="kick">${label} · ${gi + 1}/${group.length}</div>
       <div class="prod">${pic}<div><span class="tag">${p.tag}</span><h2 style="font-size:clamp(26px,2.6vw,36px)">${p.name}</h2><div class="hi">${p.hi}</div><div class="price">${priceTxt}</div></div></div>
       <p>${p.desc}</p>
-      <div class="wts">${p.opts.map((o, k) => `<button class="wt" data-p="${i}" data-o="${k}">+ ${o.label}</button>`).join('')}</div>
+      <div class="wts">${p.opts.map((o, k) => o.enquire ? `<a class="btn fill" target="_blank" rel="noopener" href="https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(o.enquire)}">${o.label}</a>` : `<button class="wt" data-p="${i}" data-o="${k}">+ ${o.label}</button>`).join('')}</div>
       <div class="added" id="added${i}"></div>
       <div class="tray-dots">${group.map((_, k) => `<i class="${k === gi ? 'on' : ''}"></i>`).join('')}</div>`, dark);
     d.querySelectorAll('.wt').forEach((b) => b.addEventListener('click', () => addToCart(+b.dataset.p, +b.dataset.o)));
