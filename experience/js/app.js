@@ -3,7 +3,13 @@ import { RoomEnvironment } from './RoomEnvironment.js';
 import { SHOP, PRODUCTS, BAINA } from './content.js';
 
 const IMG = 'img/';
-const MOBILE = matchMedia('(max-width: 820px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
+const UA = navigator.userAgent;
+const IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS reports as Mac
+const TOUCH = matchMedia('(pointer: coarse)').matches || IOS || /Android/i.test(UA);
+const MOBILE = TOUCH || matchMedia('(max-width: 820px)').matches;
+// budget phones/tablets: few cores or little RAM → lighter rendering from the start
+const LOW = (navigator.deviceMemory || 4) <= 3 || (navigator.hardwareConcurrency || 4) <= 4;
+const DPR_MAX = LOW ? 1.25 : MOBILE ? 1.6 : 2;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s) => document.querySelector(s);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -15,13 +21,13 @@ const rupee = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
 const canvas = $('#scene');
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: !(MOBILE && devicePixelRatio >= 2.5), powerPreference: 'high-performance', stencil: false });
 } catch (e) { $('#nogl').style.display = 'flex'; $('#loader').classList.add('done'); throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.5 : 2));
+let dpr = Math.min(devicePixelRatio, DPR_MAX); renderer.setPixelRatio(dpr);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !LOW;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
@@ -160,7 +166,7 @@ function lights() {
   scene.add(new THREE.HemisphereLight(0xfff1dc, 0x7d6c58, 0.85));
   const sun = new THREE.DirectionalLight(0xffd9a8, 2.6);
   sun.position.set(-9, 13, 12); sun.target.position.set(0, 0, -2);
-  sun.castShadow = true; sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
+  sun.castShadow = !LOW; sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -10, near: 1, far: 50 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
   scene.add(sun, sun.target);
@@ -836,20 +842,26 @@ function waOrderLink() {
 function updateBadge() { $('#cartN').textContent = cart.length; }
 
 /* ═════════════ resize & loop ═════════════ */
-let vw = 1, vh = 1;
+let vw = 1, vh = 1, layout = 'side';
 function resize() {
-  vw = innerWidth; vh = innerHeight;
+  // size from the canvas itself (100lvh), so the phone address bar sliding in/out does not jolt the scene
+  const nw = canvas.clientWidth || innerWidth, nh = canvas.clientHeight || innerHeight;
+  if (TOUCH && nw === vw && Math.abs(nh - vh) < 140 && vh > 1) return;
+  vw = nw; vh = nh;
   renderer.setSize(vw, vh, false);
   camera.aspect = vw / vh;
   const portrait = vw / vh < 0.9;
-  camera.fov = portrait ? 62 : 42;
-  // keep the subject clear of the text panel: shift the picture right (desktop) or up (phone)
-  if (portrait) camera.setViewOffset(vw, vh, 0, vh * 0.2, vw, vh);
-  else if (vw > 820) camera.setViewOffset(vw, vh, -vw * 0.17, 0, vw, vh);
-  else camera.clearViewOffset();
+  const short = !portrait && innerHeight <= 500; // phone held sideways
+  layout = portrait || (!short && vw <= 820) ? 'sheet' : short ? 'short' : 'side';
+  document.body.dataset.layout = layout;
+  camera.fov = portrait ? (vw / vh < 0.6 ? 62 : 54) : 42;
+  // keep the subject clear of the text panel: shift the picture right (side panel) or up (bottom sheet)
+  if (layout === 'sheet') camera.setViewOffset(vw, vh, 0, vh * (portrait ? 0.2 : 0.14), vw, vh);
+  else camera.setViewOffset(vw, vh, -vw * (layout === 'short' ? 0.2 : 0.17), 0, vw, vh);
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
+addEventListener('orientationchange', () => setTimeout(() => { vw = 0; resize(); }, 250));
 
 let target = 0, cur = 0, last = performance.now(), mapLoaded = false, prevOn = null;
 function readScroll() { const max = document.documentElement.scrollHeight - innerHeight; target = max > 0 ? clamp01(scrollY / max) : 0; }
@@ -874,7 +886,7 @@ function frame(now) {
   let on = null;
   for (const s of shots) { if (!s.text) continue; const o = textOpacity(s, p); const el = panels[s.text];
     el.style.opacity = o; el.style.visibility = o > 0.01 ? 'visible' : 'hidden'; el.classList.toggle('on', o > 0.5);
-    if (!MOBILE || matchMedia('(min-width:821px)').matches) el.style.transform = `translateY(calc(-50% + ${(1 - o) * 14}px))`; else el.style.transform = `translateY(${(1 - o) * 14}px)`;
+    el.style.transform = layout === 'side' ? `translateY(calc(-50% + ${(1 - o) * 14}px))` : `translateY(${(1 - o) * 14}px)`;
     if (o > 0.5) on = s.text; }
   if (on !== prevOn) { prevOn = on; }
   $('#bar').style.width = (p * 100).toFixed(2) + '%';
@@ -883,8 +895,27 @@ function frame(now) {
 
   for (const f of animated) f(t, dt, p);
   renderer.render(scene, camera);
+  tune(now);
   requestAnimationFrame(frame);
 }
+
+// adaptive quality: if a device can't hold ~40 fps, lower resolution, then shadows
+let tStart = 0, frames = 0, tuned = 0;
+function tune(now) {
+  if (document.hidden || tuned > 3) return;
+  if (!tStart) { tStart = now; frames = 0; return; }
+  frames++;
+  if (now - tStart < 2500) return;
+  const fps = (frames * 1000) / (now - tStart); tStart = now; frames = 0;
+  if (fps >= 40) { tuned = 9; return; }
+  tuned++;
+  if (dpr > 1.01) { dpr = Math.max(1, dpr - 0.3); renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); }
+  else if (renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
+  else if (dpr > 0.8) { dpr = 0.8; renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); }
+}
+// if the phone drops the GPU (low memory, app switch), offer a reload instead of a black screen
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); $('#nogl').style.display = 'flex'; $('#nogl h2').textContent = 'The 3D shop paused to save memory.'; $('#nogl p').textContent = 'Tap below to open it again.'; const a = $('#nogl a'); a.textContent = 'Reload the shop'; a.href = location.href; });
+document.addEventListener('visibilitychange', () => { tStart = 0; last = performance.now(); });
 
 /* ═════════════ boot ═════════════ */
 function loadImg(src) { return new Promise((res) => { manager.itemStart(src); const i = new Image(); i.onload = () => { manager.itemEnd(src); res(i); }; i.onerror = () => { manager.itemEnd(src); res(null); }; i.src = src; }); }
@@ -895,7 +926,8 @@ async function boot() {
   ]);
   const [logo, news, thakurji, chhappan] = await Promise.all([loadImg(IMG + 'logo.jpg'), loadImg(IMG + 'news.jpg'), loadImg(IMG + 'thakurji.jpg'), loadImg(IMG + 'chhappan.jpg'), fontsReady]);
   sky(); lights(); street(); facade(logo); neighbours(); shutter(logo); interior(); shelves(); counter(); bowlsCounter(); halwai(); legacy({ news, thakurji, chhappan }); gifting();
-  buildUI(); resize(); readScroll(); cur = target;
+  buildUI(); vw = 0; resize(); readScroll(); cur = target;
+  if ('ResizeObserver' in window) new ResizeObserver(() => resize()).observe(canvas);
   // compile shaders before revealing
   renderer.compile(scene, camera);
   requestAnimationFrame(frame);
