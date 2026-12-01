@@ -31,7 +31,7 @@ export const PRODUCTS = [
     desc: 'Hot, crisp saffron-syrup coils, served with malai rabri and a scatter of pistachio.' },
   { id: 'kaju', where: 'counter', name: 'Kaju Katli', hi: 'काजू कतली', tag: 'Most gifted', img: null, unit: 'kg', price: 1200, opts: KG,
     desc: 'Thin cashew diamonds with a silver leaf finish — the box everyone hopes to receive.' },
-  { id: 'mix', where: 'counter', name: 'Mix Mithai', hi: 'मिक्स मिठाई', tag: 'A bit of everything', img: 'mix.jpg', unit: 'kg', price: 640, opts: KG,
+  { id: 'mix', where: 'counter', name: 'Mix Sweets', hi: 'मिक्स मिठाई', tag: 'A bit of everything', img: 'mix.jpg', unit: 'kg', price: 640, opts: KG,
     desc: 'An assorted kilo of our everyday favourites — peda, barfi, rolls and laddu in one box.' },
   { id: 'dfmix', where: 'counter', name: 'Dry Fruit Mix', hi: 'ड्राई फ्रूट मिक्स', tag: 'Rich & royal', img: 'dfmix.jpg', unit: 'kg', price: 1400, opts: KG,
     desc: 'Cashew, almond and pistachio sweets made with dry fruits and ghee — our richest box.' },
