@@ -421,6 +421,19 @@ const T = {
   foil: new THREE.MeshStandardMaterial({ color: 0xd6b25e, roughness: 0.25, metalness: 0.95 }),
   ghewar: new THREE.MeshStandardMaterial({ map: honeyTex, roughness: 0.7, bumpMap: honeyTex, bumpScale: 6 }),
   rabri: new THREE.MeshStandardMaterial({ color: 0xf4e1b4, roughness: 0.55 }),
+  kaju: new THREE.MeshStandardMaterial({ color: 0xeedfc2, roughness: 0.4, metalness: 0.25 }),
+  peda: new THREE.MeshStandardMaterial({ color: 0xc99257, roughness: 0.7 }),
+  rose: new THREE.MeshStandardMaterial({ color: 0xe58fa4, roughness: 0.6 }),
+  cashew: new THREE.MeshStandardMaterial({ color: 0xe7cfa0, roughness: 0.6 }),
+  dryBarfi: new THREE.MeshStandardMaterial({ color: 0x9a6a40, roughness: 0.6, bumpMap: grainTex(200, 104), bumpScale: 4 }),
+  jamun: new THREE.MeshPhysicalMaterial({ color: 0x4a1d0e, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.2 }),
+  chhena: new THREE.MeshPhysicalMaterial({ color: 0xfaf6ea, roughness: 0.5, clearcoat: 0.6, bumpMap: grainTex(60, 105), bumpScale: 1.5 }),
+  rajbhog: new THREE.MeshPhysicalMaterial({ color: 0xf2c14e, roughness: 0.45, clearcoat: 0.7 }),
+  syrup: new THREE.MeshPhysicalMaterial({ color: 0xd99a3a, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.75 }),
+  clearSyrup: new THREE.MeshPhysicalMaterial({ color: 0xf3ead0, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.6 }),
+  malai: new THREE.MeshStandardMaterial({ color: 0xf5dca0, roughness: 0.4 }),
+  sabji: new THREE.MeshStandardMaterial({ color: 0xb8651f, roughness: 0.6, bumpMap: grainTex(180, 106), bumpScale: 4 }),
+  kachaudi: new THREE.MeshStandardMaterial({ color: 0xcf9446, roughness: 0.55, bumpMap: grainTex(160, 107), bumpScale: 3 }),
 };
 function jalebiGeo(seed) {
   const r = rnd(seed); const pts = []; const turns = 2.2 + r() * 0.6; const n = 70;
@@ -438,8 +451,9 @@ function pyramid(rad, w, d, layers) {
     for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) out.push(new THREE.Vector3((i - (nx - 1) / 2) * s, rad + L * rad * 1.45, (k - (nz - 1) / 2) * s)); }
   return out;
 }
+const unitWord = (u) => (u === 'pc' ? 'piece' : u === 'plate' ? 'plate' : 'kg');
 function priceTag(p) {
-  const priceTxt = p.price ? (p.unit === 'pc' ? `₹${p.price} / piece` : `₹${p.price} / kg`) : 'Price at counter';
+  const priceTxt = p.price ? `₹${p.price} / ${unitWord(p.unit)}` : 'Price at counter';
   return signTex(320, 180, '#fffaf0', [
     { t: p.hi, f: '700 46px "Tiro Devanagari Hindi"', c: '#5A1327', y: 0.33 },
     { t: p.name.toUpperCase(), f: '800 20px Manrope', c: '#243F2C', y: 0.6 },
@@ -447,11 +461,14 @@ function priceTag(p) {
   ], { border: '#BE9A4E' });
 }
 
-const TRAY_X = (i) => -2.72 + i * 0.74;
+const COUNTER = PRODUCTS.filter((p) => p.where === 'counter');
+const BOWLS = PRODUCTS.filter((p) => p.where === 'bowls');
+const TRAY_X = (i) => -3.0 + i * 0.56;
+const BOWL_Z = (j) => -1.0 - j * 0.5, BOWL_X = -3.45;
 const TRAY_Z = -3.25, TRAY_Y = 0.8;
 function counter() {
   const g = new THREE.Group(); scene.add(g);
-  const cx = -0.5, w = 5.4;
+  const cx = -0.5, w = 5.6;
   box(w, 0.78, 0.82, M.wood, cx, 0.39, TRAY_Z, g);
   box(w + 0.02, 0.06, 0.84, M.gold, cx, 0.78, TRAY_Z, g);
   box(w, 0.1, 0.02, M.gold, cx, 0.1, TRAY_Z + 0.42, g, false);
@@ -466,14 +483,14 @@ function counter() {
   const pl = new THREE.PointLight(0xfff0d0, 0.9, 2.2, 2); pl.position.set(-1.5, 1.05, TRAY_Z); g.add(pl);
   const pl2 = pl.clone(); pl2.position.x = 1.0; g.add(pl2);
 
-  const trayGeo = new THREE.BoxGeometry(0.66, 0.025, 0.52);
-  PRODUCTS.forEach((p, i) => {
+  const trayGeo = new THREE.BoxGeometry(0.5, 0.025, 0.52);
+  COUNTER.forEach((p, i) => {
     const t = new THREE.Group(); t.position.set(TRAY_X(i), TRAY_Y, TRAY_Z); g.add(t);
     const base = new THREE.Mesh(trayGeo, M.steel); base.position.y = 0.012; base.receiveShadow = true; t.add(base);
-    for (const [w2, d2, x2, z2] of [[0.66, 0.012, 0, 0.255], [0.66, 0.012, 0, -0.255], [0.012, 0.52, 0.325, 0], [0.012, 0.52, -0.325, 0]]) { const rim = new THREE.Mesh(new THREE.BoxGeometry(w2, 0.04, d2), M.steel); rim.position.set(x2, 0.03, z2); t.add(rim); }
+    for (const [w2, d2, x2, z2] of [[0.5, 0.012, 0, 0.255], [0.5, 0.012, 0, -0.255], [0.012, 0.52, 0.245, 0], [0.012, 0.52, -0.245, 0]]) { const rim = new THREE.Mesh(new THREE.BoxGeometry(w2, 0.04, d2), M.steel); rim.position.set(x2, 0.03, z2); t.add(rim); }
     const S = new THREE.Group(); S.position.y = 0.025; t.add(S);
     fillTray(p.id, S);
-    const tag = plane(0.17, 0.095, basicTex(priceTag(p)), 0.2, 0.08, 0.22, 0, t); tag.rotation.x = -0.6;
+    const tag = plane(0.16, 0.09, basicTex(priceTag(p)), 0.14, 0.08, 0.22, 0, t); tag.rotation.x = -0.6;
   });
   // weighing scale on top
   const sc = new THREE.Group(); sc.position.set(1.75, 1.12, TRAY_Z); g.add(sc);
@@ -485,7 +502,7 @@ function counter() {
 }
 
 function fillTray(id, S) {
-  const W2 = 0.6, D2 = 0.46;
+  const W2 = 0.44, D2 = 0.46;
   if (id === 'motichoor' || id === 'besan' || id === 'dryfruit') {
     const rad = id === 'motichoor' ? 0.034 : id === 'besan' ? 0.033 : 0.036;
     const geo = new THREE.IcosahedronGeometry(rad, 3);
@@ -495,7 +512,7 @@ function fillTray(id, S) {
     if (id === 'dryfruit') instances(new THREE.SphereGeometry(0.012, 6, 4).scale(1, 0.5, 1.6), T.almond, pos.map((v) => v.clone().add(new THREE.Vector3(0.01, rad * 0.85, 0))), S);
     if (id === 'besan') instances(new THREE.SphereGeometry(0.008, 6, 4), T.pista, pos.map((v) => v.clone().setY(v.y + rad * 0.95)), S, false);
   } else if (id === 'barfi') {
-    const pw = 0.07, gap = 0.008, nx = 7, nz = 5; const lay = [[T.pista, 0.012], [T.kesar, 0.012], [T.cream, 0.014]];
+    const pw = 0.07, gap = 0.008, nx = 5, nz = 5; const lay = [[T.pista, 0.012], [T.kesar, 0.012], [T.cream, 0.014]];
     const pos = []; for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) pos.push([(i - (nx - 1) / 2) * (pw + gap), (k - (nz - 1) / 2) * (pw + gap)]);
     let y = 0; lay.forEach(([m, h]) => { instances(new THREE.BoxGeometry(pw, h, pw), m, pos.map(([x, z]) => new THREE.Vector3(x, y + h / 2, z)), S, false); y += h; });
     instances(new THREE.SphereGeometry(0.012, 8, 6).scale(1, 0.45, 1.7), T.almond, pos.map(([x, z]) => new THREE.Vector3(x, y + 0.004, z)), S);
@@ -503,18 +520,63 @@ function fillTray(id, S) {
     const geos = [jalebiGeo(3), jalebiGeo(9), jalebiGeo(17)]; const r = rnd(5);
     for (let L = 0; L < 3; L++) { const pos = []; for (let i = 0; i < 12 - L * 3; i++) pos.push(new THREE.Vector3((r() - 0.5) * (W2 - 0.1 - L * 0.1), 0.008 + L * 0.016, (r() - 0.5) * (D2 - 0.1 - L * 0.1)));
       instances(geos[L], T.jalebi, pos, S); }
-    instances(new THREE.SphereGeometry(0.006, 5, 4), T.pista, Array.from({ length: 30 }, () => new THREE.Vector3((r() - 0.5) * 0.45, 0.05, (r() - 0.5) * 0.35)), S, false);
+    instances(new THREE.SphereGeometry(0.006, 5, 4), T.pista, Array.from({ length: 30 }, () => new THREE.Vector3((r() - 0.5) * 0.36, 0.05, (r() - 0.5) * 0.35)), S, false);
+  } else if (id === 'kaju') {
+    const geo = new THREE.BoxGeometry(0.055, 0.011, 0.055); const pos = [];
+    for (let L = 0; L < 3; L++) for (let i = 0; i < 5 - L; i++) for (let k = 0; k < 6 - L; k++) pos.push(new THREE.Vector3((i - (4 - L) / 2) * 0.08, 0.006 + L * 0.012, (k - (5 - L) / 2) * 0.07));
+    const im = new THREE.InstancedMesh(geo, T.kaju, pos.length); const m4 = new THREE.Matrix4(); const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 4, 0));
+    pos.forEach((v, i) => { m4.compose(v, q, new THREE.Vector3(1, 1, 1.6)); im.setMatrixAt(i, m4); }); im.castShadow = im.receiveShadow = true; S.add(im);
+  } else if (id === 'mix') {
+    const r = rnd(77); const kinds = [
+      [new THREE.CylinderGeometry(0.03, 0.032, 0.022, 16), T.peda], [new THREE.BoxGeometry(0.055, 0.03, 0.04), T.pista],
+      [new THREE.IcosahedronGeometry(0.03, 2), T.motichoor], [new THREE.BoxGeometry(0.05, 0.03, 0.05), T.cream],
+      [new THREE.CylinderGeometry(0.02, 0.02, 0.07, 12).rotateZ(Math.PI / 2), T.rose], [new THREE.BoxGeometry(0.05, 0.028, 0.05), T.kesar]];
+    kinds.forEach(([geo, mat], k) => { const pos = []; for (let i = 0; i < 6; i++) pos.push(new THREE.Vector3(((i % 3) - 1) * 0.13 + (k % 2) * 0.065 + (r() - 0.5) * 0.02, 0.016 + (k > 3 ? 0.01 : 0), (Math.floor(i / 3) - 0.5) * 0.11 + (Math.floor(k / 2) - 1) * 0.07 * 1.6)); instances(geo, mat, pos, S); });
+  } else if (id === 'dfmix') {
+    const r = rnd(88); const pick = (n, w) => Array.from({ length: n }, () => new THREE.Vector3((r() - 0.5) * w, 0.012 + r() * 0.03, (r() - 0.5) * 0.4));
+    instances(new THREE.TorusGeometry(0.016, 0.008, 6, 10, Math.PI * 1.2), T.cashew, pick(70, 0.4), S);
+    instances(new THREE.SphereGeometry(0.014, 8, 6).scale(1, 0.55, 1.7), T.almond, pick(60, 0.4), S);
+    instances(new THREE.SphereGeometry(0.01, 6, 5).scale(1, 0.8, 1.5), T.pista, pick(45, 0.4), S);
+    instances(new THREE.BoxGeometry(0.06, 0.03, 0.06), T.dryBarfi, pick(10, 0.36).map((v) => v.setY(0.015)), S);
   } else if (id === 'mewa') {
     const geo = new THREE.BoxGeometry(0.06, 0.035, 0.05); const a = [], b = [];
-    for (let i = 0; i < 8; i++) for (let k = 0; k < 7; k++) { const v = new THREE.Vector3((i - 3.5) * 0.072, 0.018, (k - 3) * 0.062); (i < 4 ? a : b).push(v); }
+    for (let i = 0; i < 6; i++) for (let k = 0; k < 7; k++) { const v = new THREE.Vector3((i - 2.5) * 0.072, 0.018, (k - 3) * 0.062); (i < 3 ? a : b).push(v); }
     instances(geo, T.choco, a, S); instances(geo, T.foil, b, S);
   } else if (id === 'ghewar') {
-    const geo = new THREE.CylinderGeometry(0.105, 0.11, 0.045, 28);
-    const pos = [[-0.15, -0.11], [0.15, -0.11], [-0.15, 0.11], [0.15, 0.11]].map(([x, z]) => new THREE.Vector3(x, 0.023, z));
+    const geo = new THREE.CylinderGeometry(0.097, 0.1, 0.045, 28);
+    const pos = [[-0.105, -0.11], [0.105, -0.11], [-0.105, 0.11], [0.105, 0.11]].map(([x, z]) => new THREE.Vector3(x, 0.023, z));
     instances(geo, T.ghewar, pos, S, false);
     instances(new THREE.CylinderGeometry(0.07, 0.07, 0.008, 24), T.rabri, pos.map((v) => v.clone().setY(0.049)), S, false);
     const r = rnd(8); instances(new THREE.SphereGeometry(0.006, 5, 4), T.pista, pos.flatMap((v) => Array.from({ length: 8 }, () => v.clone().add(new THREE.Vector3((r() - 0.5) * 0.1, 0.03, (r() - 0.5) * 0.1)))), S, false);
   }
+}
+
+function bowlsCounter() {
+  const g = new THREE.Group(); scene.add(g);
+  const zc = (BOWL_Z(0) + BOWL_Z(BOWLS.length - 1)) / 2, len = 0.5 * BOWLS.length + 0.2;
+  box(0.8, 0.82, len, M.wood, BOWL_X, 0.41, zc, g);
+  box(0.84, 0.05, len + 0.04, M.dado, BOWL_X, 0.84, zc, g);
+  box(0.02, 0.1, len, M.gold, BOWL_X + 0.41, 0.12, zc, g, false);
+  const guard = plane(len, 0.35, M.glass, BOWL_X + 0.42, 1.05, zc, Math.PI / 2, g); guard.rotation.z = 0.25; void guard;
+  box(0.025, 0.025, len, M.gold, BOWL_X + 0.44, 1.22, zc, g, false);
+  const sign = signTex(700, 140, '#5A1327', [{ t: 'Chashni wali · from the syrup counter', f: 'italic 600 46px "Cormorant Garamond"', c: '#E4CA84', y: 0.52 }]);
+  plane(len * 0.9, 0.18, basicTex(sign), BOWL_X + 0.405, 0.6, zc, Math.PI / 2, g);
+  const pts = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI / 2; pts.push(new THREE.Vector2(Math.sin(a) * 0.19 + 0.001, -Math.cos(a) * 0.11)); }
+  pts.push(new THREE.Vector2(0.205, 0.005));
+  const bowlGeo = new THREE.LatheGeometry(pts, 32); const bowlMat = new THREE.MeshStandardMaterial({ color: 0xdcdcdc, metalness: 1, roughness: 0.2, side: THREE.DoubleSide });
+  BOWLS.forEach((p, j) => {
+    const b = new THREE.Group(); b.position.set(BOWL_X, 0.98, BOWL_Z(j)); g.add(b);
+    const bowl = new THREE.Mesh(bowlGeo, bowlMat); bowl.castShadow = true; b.add(bowl);
+    const liquid = new THREE.Mesh(new THREE.CircleGeometry(0.175, 32), p.id === 'gulab' ? T.syrup : p.id === 'rasmalai' ? T.malai : T.clearSyrup);
+    liquid.rotation.x = -Math.PI / 2; liquid.position.y = -0.025; b.add(liquid);
+    const r = rnd(j + 40); const pos = [];
+    const rad = p.id === 'rajbhog' ? 0.045 : p.id === 'rasmalai' ? 0.04 : 0.036; const n = p.id === 'rajbhog' ? 6 : 9;
+    for (let i = 0; i < n; i++) { const a = i / n * 6.283 + r() * 0.3; const rr = i === 0 ? 0 : 0.105; pos.push(new THREE.Vector3(Math.cos(a) * (i ? rr : 0), -0.03 + rad * 0.55, Math.sin(a) * (i ? rr : 0))); }
+    const geo = p.id === 'rasmalai' ? new THREE.CylinderGeometry(rad, rad, 0.02, 20) : p.id === 'gulab' ? new THREE.SphereGeometry(rad, 16, 12).scale(1, 0.9, 1.25) : new THREE.SphereGeometry(rad, 16, 12);
+    instances(geo, p.id === 'gulab' ? T.jamun : p.id === 'rajbhog' ? T.rajbhog : T.chhena, p.id === 'rasmalai' ? pos.map((v) => v.setY(-0.012)) : pos, b);
+    if (p.id === 'rasmalai') instances(new THREE.SphereGeometry(0.006, 5, 4), T.pista, Array.from({ length: 24 }, () => new THREE.Vector3((r() - 0.5) * 0.25, 0.0, (r() - 0.5) * 0.25)), b, false);
+    const tag = plane(0.16, 0.09, basicTex(priceTag(p)), 0.26, -0.03, 0, Math.PI / 2, b); tag.rotation.x = -0.5; tag.rotation.order = 'YXZ';
+  });
 }
 
 function halwai() {
@@ -555,6 +617,12 @@ function halwai() {
   box(1.8, 1.3, 0.05, M.dado, 0.1, 1.4, -0.7, g);
   const hood = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.7, 0.4, 4, 1, true), new THREE.MeshStandardMaterial({ color: 0xbdbdbd, metalness: 0.9, roughness: 0.35, side: THREE.DoubleSide }));
   hood.position.set(0, 2.55, 0); hood.rotation.y = Math.PI / 4; g.add(hood);
+  // kachaudi sabji plate
+  cyl(0.17, 0.15, 0.02, M.steel, 0.25, 0.75, 0.48, 24, g);
+  const kg = new THREE.SphereGeometry(0.045, 14, 10).scale(1, 0.45, 1);
+  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(kg, T.kachaudi); m.position.set(0.18 + (i % 2) * 0.09, 0.775 + Math.floor(i / 2) * 0.02, 0.43 + Math.floor(i / 2) * 0.06 + (i % 2) * 0.02); m.castShadow = true; g.add(m); }
+  const kat = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.04, 18), M.steel); kat.position.set(0.35, 0.78, 0.52); g.add(kat);
+  const sab = new THREE.Mesh(new THREE.CircleGeometry(0.045, 16), T.sabji); sab.rotation.x = -Math.PI / 2; sab.position.set(0.35, 0.795, 0.52); g.add(sab);
   W.kadhaiPos = new THREE.Vector3(3.0, 0.95, -6.3);
 }
 
@@ -609,21 +677,22 @@ function gifting() {
 /* ═════════════ timeline ═════════════ */
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const shots = [
-  { a: 0, b: 0.06, pos: V(0, 2.3, 16), look: V(0, 3.0, 0), text: 'dawn' },
-  { a: 0.09, b: 0.18, pos: V(0, 1.7, 7.2), look: V(0, 1.55, 0), text: 'shutter' },
-  { a: 0.197, b: 0.197, pos: V(-0.3, 1.65, 1.0), look: V(-1.2, 1.0, -3.2) },
+  { a: 0, b: 0.045, pos: V(0, 2.3, 16), look: V(0, 3.0, 0), text: 'dawn' },
+  { a: 0.07, b: 0.14, pos: V(0, 1.7, 7.2), look: V(0, 1.55, 0), text: 'shutter' },
+  { a: 0.155, b: 0.155, pos: V(-0.3, 1.65, 1.0), look: V(-1.2, 1.0, -3.2) },
 ];
-PRODUCTS.forEach((p, i) => { const s = 0.215 + i * 0.026; shots.push({ a: s, b: s + 0.016, pos: V(TRAY_X(i) + 0.02, 1.68, -2.5), look: V(TRAY_X(i), 0.82, -3.24), text: 'tray' + i }); });
+COUNTER.forEach((p, i) => { const s = 0.17 + i * 0.02; shots.push({ a: s, b: s + 0.012, pos: V(TRAY_X(i) + 0.02, 1.62, -2.55), look: V(TRAY_X(i), 0.82, -3.24), text: 'p-' + p.id }); });
+BOWLS.forEach((p, j) => { const s = 0.385 + j * 0.024; shots.push({ a: s, b: s + 0.014, pos: V(-2.6, 1.78, BOWL_Z(j)), look: V(BOWL_X, 0.9, BOWL_Z(j)), text: 'p-' + p.id }); });
 shots.push(
-  { a: 0.42, b: 0.5, pos: V(1.55, 1.9, -4.4), look: V(3.0, 0.98, -6.3), text: 'halwai' },
-  { a: 0.545, b: 0.61, pos: V(-1.25, 1.75, -4.9), look: V(-3.97, 1.8, -4.85), text: 'legacy' },
-  { a: 0.65, b: 0.77, pos: V(2.35, 1.5, -0.55), look: V(2.72, 0.92, -1.7), text: 'gift' },
-  { a: 0.81, b: 0.875, pos: V(-0.4, 1.7, -0.7), look: V(-0.6, 1.25, -5), text: 'bill' },
+  { a: 0.5, b: 0.56, pos: V(1.55, 1.9, -4.4), look: V(3.0, 0.98, -6.2), text: 'halwai' },
+  { a: 0.595, b: 0.65, pos: V(-1.25, 1.75, -4.9), look: V(-3.97, 1.8, -4.85), text: 'legacy' },
+  { a: 0.685, b: 0.79, pos: V(2.35, 1.5, -0.55), look: V(2.72, 0.92, -1.7), text: 'gift' },
+  { a: 0.82, b: 0.88, pos: V(-0.4, 1.7, -0.7), look: V(-0.6, 1.25, -5), text: 'bill' },
   { a: 0.905, b: 0.905, pos: V(0, 1.85, 1.6), look: V(0, 1.5, -4) },
   { a: 0.935, b: 1, pos: V(0.6, 2.3, 12.5), look: V(0, 2.4, -1), text: 'visit' },
 );
 const CHAPTERS = [
-  ['Dawn', 0], ['Shutter', 0.09], ['Counter', 0.215], ['Halwai', 0.42], ['Legacy', 0.545], ['Gifting', 0.65], ['Bill', 0.81], ['Visit', 0.935],
+  ['Dawn', 0], ['Shutter', 0.07], ['Counter', 0.17], ['Syrup', 0.385], ['Halwai', 0.5], ['Legacy', 0.595], ['Gifting', 0.685], ['Bill', 0.82], ['Visit', 0.935],
 ];
 const tmpP = new THREE.Vector3(), tmpL = new THREE.Vector3();
 function poseAt(p, outPos, outLook) {
@@ -651,7 +720,7 @@ function textOpacity(s, p) {
 const cart = loadCart();
 function loadCart() { try { return JSON.parse(localStorage.getItem('tj-dibba') || '[]'); } catch { return []; } }
 function saveCart() { try { localStorage.setItem('tj-dibba', JSON.stringify(cart)); } catch { /* private mode */ } }
-function lineAmount(l) { if (l.price == null) return null; return l.unit === 'pc' ? l.price * l.q : l.price * l.q / 1000; }
+function lineAmount(l) { if (l.price == null) return null; return l.unit === 'kg' ? l.price * l.q / 1000 : l.price * l.q; }
 function cartTotals() { let known = 0, unknown = 0; for (const l of cart) { const a = lineAmount(l); if (a == null) unknown++; else known += a; } return { known, unknown }; }
 
 const panels = {};
@@ -666,28 +735,35 @@ function buildUI() {
     <div class="hint"><i></i>Scroll to walk in</div>`);
   panel('shutter', `<div class="kick">01 · Shutter up</div><h2>Aaiye, <em>andar aaiye.</em></h2>
     <p>Keep scrolling and the shutter rises with you. The smell of pure desi ghee reaches the door first.</p>`, true);
-  PRODUCTS.forEach((p, i) => {
-    const priceTxt = p.price ? `${rupee(p.price)} <small>/ ${p.unit === 'pc' ? 'piece' : 'kg'}</small>` : `<small>Price at counter — ask us on WhatsApp</small>`;
-    const d = panel('tray' + i, `<div class="kick">02 · Aaj kya lenge? · ${i + 1}/${PRODUCTS.length}</div>
-      <div class="prod"><img src="${IMG + p.img}" alt="${p.name}" loading="lazy"><div><span class="tag">${p.tag}</span><h2 style="font-size:clamp(26px,2.6vw,36px)">${p.name}</h2><div class="hi">${p.hi}</div><div class="price">${priceTxt}</div></div></div>
+  const card = (p, i, group, label, dark) => {
+    const gi = group.indexOf(p);
+    const priceTxt = p.price ? `${rupee(p.price)} <small>/ ${unitWord(p.unit)}</small>` : `<small>Price at counter — ask us on WhatsApp</small>`;
+    const pic = p.img ? `<img src="${IMG + p.img}" alt="${p.name}" loading="lazy">` : `<div class="ph">${p.hi}</div>`;
+    const d = panel('p-' + p.id, `<div class="kick">${label} · ${gi + 1}/${group.length}</div>
+      <div class="prod">${pic}<div><span class="tag">${p.tag}</span><h2 style="font-size:clamp(26px,2.6vw,36px)">${p.name}</h2><div class="hi">${p.hi}</div><div class="price">${priceTxt}</div></div></div>
       <p>${p.desc}</p>
       <div class="wts">${p.opts.map((o, k) => `<button class="wt" data-p="${i}" data-o="${k}">+ ${o.label}</button>`).join('')}</div>
       <div class="added" id="added${i}"></div>
-      <div class="tray-dots">${PRODUCTS.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>`);
+      <div class="tray-dots">${group.map((_, k) => `<i class="${k === gi ? 'on' : ''}"></i>`).join('')}</div>`, dark);
     d.querySelectorAll('.wt').forEach((b) => b.addEventListener('click', () => addToCart(+b.dataset.p, +b.dataset.o)));
-  });
-  panel('halwai', `<div class="kick">03 · Halwai corner</div><h2>Imarti, <em>roz haath se.</em></h2>
+  };
+  PRODUCTS.forEach((p, i) => { if (p.where === 'counter') card(p, i, COUNTER, '02 · Aaj kya lenge?'); if (p.where === 'bowls') card(p, i, BOWLS, '03 · Syrup counter', true); });
+  const kI = PRODUCTS.findIndex((p) => p.where === 'halwai'), kP = PRODUCTS[kI];
+  panel('halwai', `<div class="kick">04 · Halwai corner</div><h2>Imarti, <em>roz haath se.</em></h2>
     <p>Crisp, saffron-soaked imarti straight from the kadhai, served with chilled rabri — our best seller. Food creator Ayushi Awasthi came in to try it too.</p>
     <div class="btns"><a class="btn fill" href="${SHOP.reel}" target="_blank" rel="noopener">Watch her visit</a>
-    <a class="btn" href="https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent('Namaste! I would like to order Imarti Rabri.')}" target="_blank" rel="noopener">Order Imarti Rabri</a></div>`, true);
-  panel('legacy', `<div class="kick">04 · Our promise</div><h2>Ghee, haath <em>aur sabr.</em></h2>
+    <a class="btn" href="https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent('Namaste! I would like to order Imarti Rabri.')}" target="_blank" rel="noopener">Order Imarti Rabri</a></div>
+    ${kP ? `<p style="margin-top:16px"><b style="color:var(--gold-light)">${kP.name} · ${rupee(kP.price)} / ${unitWord(kP.unit)}</b> (${kP.tag}) — ${kP.desc}</p>
+    <div class="wts">${kP.opts.map((o, k) => `<button class="wt" data-p="${kI}" data-o="${k}">+ ${o.label}</button>`).join('')}</div><div class="added" id="added${kI}"></div>` : ''}`, true);
+  panels.halwai.querySelectorAll('.wt').forEach((b) => b.addEventListener('click', () => addToCart(+b.dataset.p, +b.dataset.o)));
+  panel('legacy', `<div class="kick">05 · Our promise</div><h2>Ghee, haath <em>aur sabr.</em></h2>
     <p>Every batch starts the same way — pure desi ghee, patient hands and no shortcuts. So the jalebi still crackles and the laddu still melts the way it should.</p>
     <p><b>Featured in Public Local News</b> for our grand opening on Birhana Road.</p>`);
-  panel('gift', `<div class="kick">05 · Gifting</div><h2>Har khushi, <em>ek dibba.</em></h2>
+  panel('gift', `<div class="kick">06 · Gifting</div><h2>Har khushi, <em>ek dibba.</em></h2>
     <p>Festival hampers and wedding favours, packed in our maroon-and-gold boxes. The Assortment Box holds our most-loved sweets; the Dry Fruit Collection travels well and keeps longer.</p>
     <div class="btns"><a class="btn fill" href="https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent('Namaste! I want to enquire about gift boxes.')}" target="_blank" rel="noopener">Enquire for gift boxes</a></div>`, true);
-  panel('bill', `<div class="kick">06 · Aapka bill</div><h2>Thakur Ji ne <em>bill bana diya.</em></h2><div id="memo"></div>`);
-  panel('visit', `<div class="kick">07 · Milne aaiye</div><h2>Birhana Road pe, <em>aapka intezaar.</em></h2>
+  panel('bill', `<div class="kick">07 · Aapka bill</div><h2>Thakur Ji ne <em>bill bana diya.</em></h2><div id="memo"></div>`);
+  panel('visit', `<div class="kick">08 · Milne aaiye</div><h2>Birhana Road pe, <em>aapka intezaar.</em></h2>
     <p class="info">${SHOP.address}<br><b>Open</b> ${SHOP.hours}<br><b>Call</b> <a style="color:inherit" href="tel:+91${SHOP.phones[0].replace(/\s/g, '')}">${SHOP.phones[0]}</a> · <a style="color:inherit" href="tel:+91${SHOP.phones[1].replace(/\s/g, '')}">${SHOP.phones[1]}</a></p>
     <iframe class="map" id="map" title="Map to Thakur Ji Sweets" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     <div class="btns"><a class="btn fill" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP.mapsQuery)}" target="_blank" rel="noopener">Show me the way</a>
@@ -695,7 +771,7 @@ function buildUI() {
 
   const rail = $('#rail');
   CHAPTERS.forEach(([name, at]) => { const b = document.createElement('button'); b.innerHTML = `<span>${name}</span><i></i>`; b.onclick = () => jumpTo(at + 0.004); rail.appendChild(b); });
-  $('#cartBtn').onclick = () => jumpTo(0.815);
+  $('#cartBtn').onclick = () => jumpTo(0.825);
   renderMemo(); updateBadge();
 }
 function jumpTo(p) { const max = document.documentElement.scrollHeight - innerHeight; scrollTo({ top: p * max, behavior: REDUCE ? 'auto' : 'smooth' }); }
@@ -708,14 +784,14 @@ function addToCart(pi, oi) {
   const a = $('#added' + pi); a.textContent = `✓ ${o.label} added to your dibba`; clearTimeout(a._t); a._t = setTimeout(() => (a.textContent = ''), 2200);
   const btn = $('#cartBtn'); btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump');
 }
-const qtyTxt = (l) => (l.unit === 'pc' ? `${l.q} pcs` : l.q >= 1000 ? `${l.q / 1000} kg` : `${l.q} g`);
+const qtyTxt = (l) => (l.unit === 'plate' ? `${l.q} plate${l.q > 1 ? 's' : ''}` : l.unit === 'pc' ? `${l.q} pcs` : l.q >= 1000 ? `${l.q / 1000} kg` : `${l.q} g`);
 function renderMemo() {
   const m = $('#memo'); if (!m) return;
   const { known, unknown } = cartTotals();
   if (!cart.length) {
     m.innerHTML = `<div class="memo"><div class="head">${SHOP.name}<small>CASH MEMO · BIRHANA ROAD</small></div><div class="empty">Your dibba is empty.<br>Scroll up to the counter and tap a weight.</div></div>
       <div class="btns"><button class="btn" id="goCounter">Back to the counter</button><a class="btn fill" target="_blank" rel="noopener" href="https://wa.me/${SHOP.whatsapp}">Chat on WhatsApp</a></div>`;
-    $('#goCounter').onclick = () => jumpTo(0.219); return;
+    $('#goCounter').onclick = () => jumpTo(0.174); return;
   }
   const rows = cart.map((l, i) => { const a = lineAmount(l); return `<tr><td>${l.name} · ${qtyTxt(l)}<button class="x" data-i="${i}" aria-label="Remove">×</button></td><td>${a == null ? 'at counter*' : rupee(a)}</td></tr>`; }).join('');
   m.innerHTML = `<div class="memo"><div class="head">${SHOP.name}<small>CASH MEMO · BIRHANA ROAD</small></div><table>${rows}
@@ -763,9 +839,9 @@ function frame(now) {
   camera.position.copy(tmpP); camera.lookAt(tmpL);
 
   // hero moments tied to scroll
-  W.shutter.position.y = smooth(0.1, 0.17, p) * 3.0;
-  const lid = smooth(0.665, 0.71, p); W.gift.hinge.rotation.x = -(1 - lid) * 1.95;
-  const rb = smooth(0.71, 0.75, p); W.gift.rib.visible = rb > 0.01; W.gift.r1.scale.set(1, rb, 1); W.gift.r2.scale.set(rb, 1, 1); W.gift.bow.scale.setScalar(Math.max(0.001, smooth(0.73, 0.76, p)));
+  W.shutter.position.y = smooth(0.075, 0.13, p) * 3.0;
+  const lid = smooth(0.695, 0.735, p); W.gift.hinge.rotation.x = -(1 - lid) * 1.95;
+  const rb = smooth(0.735, 0.77, p); W.gift.rib.visible = rb > 0.01; W.gift.r1.scale.set(1, rb, 1); W.gift.r2.scale.set(rb, 1, 1); W.gift.bow.scale.setScalar(Math.max(0.001, smooth(0.755, 0.78, p)));
 
   // panels
   let on = null;
@@ -777,7 +853,7 @@ function frame(now) {
   $('#bar').style.width = (p * 100).toFixed(2) + '%';
   const ci = CHAPTERS.reduce((acc, [, at], i) => (p >= at - 0.03 ? i : acc), 0);
   [...$('#rail').children].forEach((b, i) => b.classList.toggle('on', i === ci));
-  if (!mapLoaded && p > 0.86) { mapLoaded = true; $('#map').src = `https://maps.google.com/maps?q=${encodeURIComponent(SHOP.mapsQuery)}&z=16&output=embed`; }
+  if (!mapLoaded && p > 0.87) { mapLoaded = true; $('#map').src = `https://maps.google.com/maps?q=${encodeURIComponent(SHOP.mapsQuery)}&z=16&output=embed`; }
 
   for (const f of animated) f(t, dt, p);
   renderer.render(scene, camera);
@@ -792,7 +868,7 @@ async function boot() {
     new Promise((r) => setTimeout(r, 3000)),
   ]);
   const [logo, news, imarti] = await Promise.all([loadImg(IMG + 'logo.jpg'), loadImg(IMG + 'news.jpg'), loadImg(IMG + 'imarti.jpg'), fontsReady]);
-  sky(); lights(); street(); facade(logo); neighbours(); shutter(logo); interior(); shelves(); counter(); halwai(); legacy({ logo, news, imarti }); gifting();
+  sky(); lights(); street(); facade(logo); neighbours(); shutter(logo); interior(); shelves(); counter(); bowlsCounter(); halwai(); legacy({ logo, news, imarti }); gifting();
   buildUI(); resize(); readScroll(); cur = target;
   // compile shaders before revealing
   renderer.compile(scene, camera);
@@ -800,5 +876,5 @@ async function boot() {
   setTimeout(() => $('#loader').classList.add('done'), 350);
   window.__ready = true;
 }
-$('#track').style.height = (MOBILE ? 1300 : 1400) + 'vh';
+$('#track').style.height = (MOBILE ? 1900 : 2000) + 'vh';
 boot();
