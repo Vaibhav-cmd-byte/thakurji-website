@@ -427,6 +427,8 @@ const T = {
   foil: new THREE.MeshStandardMaterial({ color: 0xd6b25e, roughness: 0.25, metalness: 0.95 }),
   ghewar: new THREE.MeshStandardMaterial({ map: honeyTex, roughness: 0.7, bumpMap: honeyTex, bumpScale: 6 }),
   rabri: new THREE.MeshStandardMaterial({ color: 0xf4e1b4, roughness: 0.55 }),
+  whiteChoco: new THREE.MeshStandardMaterial({ color: 0xf1e9d6, roughness: 0.5, bumpMap: grainTex(255, 109), bumpScale: 9 }),
+  darkChoco: new THREE.MeshPhysicalMaterial({ color: 0x3a1f12, roughness: 0.4, clearcoat: 0.5, bumpMap: grainTex(255, 110), bumpScale: 9 }),
   kesarPeda: new THREE.MeshStandardMaterial({ color: 0xe9a94a, roughness: 0.75, bumpMap: grainTex(90, 108), bumpScale: 2 }),
   brass: new THREE.MeshStandardMaterial({ color: 0xb07f22, roughness: 0.45, metalness: 0.85 }),
   kaju: new THREE.MeshStandardMaterial({ color: 0xeedfc2, roughness: 0.4, metalness: 0.25 }),
@@ -531,6 +533,11 @@ function fillTray(id, S) {
     for (let L = 0; L < 3; L++) { const pos = []; for (let i = 0; i < 12 - L * 3; i++) pos.push(new THREE.Vector3((r() - 0.5) * (W2 - 0.1 - L * 0.1), 0.008 + L * 0.016, (r() - 0.5) * (D2 - 0.1 - L * 0.1)));
       instances(geos[L], T.jalebi, pos, S); }
     instances(new THREE.SphereGeometry(0.006, 5, 4), T.pista, Array.from({ length: 30 }, () => new THREE.Vector3((r() - 0.5) * 0.36, 0.05, (r() - 0.5) * 0.35)), S, false);
+  } else if (id === 'chocokaju') {
+    const geo = new THREE.IcosahedronGeometry(0.036, 3); const w = [], d = [];
+    for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) (i < 2 || (i === 2 && k < 3) ? w : d).push(new THREE.Vector3((i - 2) * 0.085, 0.036, (k - 2) * 0.085));
+    instances(geo, T.whiteChoco, w, S); instances(geo, T.darkChoco, d, S);
+    instances(new THREE.SphereGeometry(0.006, 5, 4), T.kesar, w.map((v) => v.clone().setY(0.073)), S, false);
   } else if (id === 'peda') {
     const pos = []; for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) pos.push(new THREE.Vector3((i - 2) * 0.085, 0.012, (k - 2) * 0.085));
     instances(new THREE.CylinderGeometry(0.035, 0.037, 0.024, 20), T.kesarPeda, pos, S, false);
