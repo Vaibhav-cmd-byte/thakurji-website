@@ -1,6 +1,7 @@
 import * as THREE from './three.module.js';
 import { RoomEnvironment } from './RoomEnvironment.js';
 import { SHOP, PRODUCTS, BAINA } from './content.js';
+import { saveOrder } from './live.js';
 
 const IMG = 'img/';
 const UA = navigator.userAgent;
@@ -472,8 +473,9 @@ function priceTag(p) {
   ], { border: '#BE9A4E' });
 }
 
-const COUNTER = PRODUCTS.filter((p) => p.where === 'counter');
-const BOWLS = PRODUCTS.filter((p) => p.where === 'bowls');
+// items added from the admin page are not on the 3D trays (fixed tray layout)
+const COUNTER = PRODUCTS.filter((p) => p.where === 'counter' && !p.added);
+const BOWLS = PRODUCTS.filter((p) => p.where === 'bowls' && !p.added);
 const TRAY_X = (i) => -3.0 + i * 0.56;
 const BOWL_Z = (j) => -1.0 - j * 0.5, BOWL_X = -3.45;
 const TRAY_Z = -3.25, TRAY_Y = 0.8;
@@ -775,14 +777,14 @@ function buildUI() {
     const priceTxt = p.price ? `${priceRange(p, rupee)} <small>/ ${unitWord(p.unit)}</small>` : `<small>${p.note || 'Price at counter — ask us on WhatsApp'}</small>`;
     const pic = p.img ? `<img src="${IMG + p.img}" alt="${p.name}" loading="lazy">` : `<div class="ph">${p.hi}</div>`;
     const d = panel('p-' + p.id, `<div class="kick">${label} · ${gi + 1}/${group.length}</div>
-      <div class="prod">${pic}<div><span class="tag">${p.tag}</span><h2 style="font-size:clamp(26px,2.6vw,36px)">${p.name}</h2><div class="hi">${p.hi}</div><div class="price">${priceTxt}</div></div></div>
+      <div class="prod">${pic}<div><span class="tag">${p.soldOut || p.hidden ? 'Sold out today' : p.tag}</span><h2 style="font-size:clamp(26px,2.6vw,36px)">${p.name}</h2><div class="hi">${p.hi}</div><div class="price">${priceTxt}</div></div></div>
       <p>${p.desc}</p>
-      <div class="wts">${p.opts.map((o, k) => o.enquire ? `<a class="btn fill" target="_blank" rel="noopener" href="https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(o.enquire)}">${o.label}</a>` : `<button class="wt" data-p="${i}" data-o="${k}">+ ${o.label}</button>`).join('')}</div>
+      <div class="wts">${p.soldOut || p.hidden ? '' : p.opts.map((o, k) => o.enquire ? `<a class="btn fill" target="_blank" rel="noopener" href="https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(o.enquire)}">${o.label}</a>` : `<button class="wt" data-p="${i}" data-o="${k}">+ ${o.label}</button>`).join('')}</div>
       <div class="added" id="added${i}"></div>
       <div class="tray-dots">${group.map((_, k) => `<i class="${k === gi ? 'on' : ''}"></i>`).join('')}</div>`, dark);
     d.querySelectorAll('.wt').forEach((b) => b.addEventListener('click', () => addToCart(+b.dataset.p, +b.dataset.o)));
   };
-  PRODUCTS.forEach((p, i) => { if (p.where === 'counter') card(p, i, COUNTER, '02 · Aaj kya lenge?'); if (p.where === 'bowls') card(p, i, BOWLS, '03 · Syrup counter', true); });
+  PRODUCTS.forEach((p, i) => { if (p.added) return; if (p.where === 'counter') card(p, i, COUNTER, '02 · Aaj kya lenge?'); if (p.where === 'bowls') card(p, i, BOWLS, '03 · Syrup counter', true); });
   const kI = PRODUCTS.findIndex((p) => p.where === 'halwai'), kP = PRODUCTS[kI];
   const thI = PRODUCTS.findIndex((p) => p.where === 'gift'), thP = PRODUCTS[thI];
   panel('halwai', `<div class="kick">04 · Halwai corner</div><h2>Imarti, <em>roz haath se.</em></h2>
@@ -837,7 +839,9 @@ function renderMemo() {
   m.innerHTML = `<div class="memo"><div class="head">${SHOP.name}<small>CASH MEMO · BIRHANA ROAD</small></div><table>${rows}
     <tr class="tot"><td>Total${unknown ? ' (so far)' : ''}</td><td>${rupee(known)}</td></tr></table>
     ${unknown ? `<div class="note">* Price for these is confirmed at the counter / on WhatsApp.</div>` : ''}</div>
-    <div class="btns"><a class="btn fill" target="_blank" rel="noopener" href="${waOrderLink()}">Send order on WhatsApp</a><a class="btn" href="tel:+91${SHOP.phones[0].replace(/\s/g, '')}">Call</a></div>`;
+    <div class="btns"><a class="btn fill" id="memoSend" target="_blank" rel="noopener" href="${waOrderLink()}">Send order on WhatsApp</a><a class="btn" href="tel:+91${SHOP.phones[0].replace(/\s/g, '')}">Call</a></div>`;
+  const send = m.querySelector('#memoSend');
+  if (send) send.onclick = () => { if (cart.length) saveOrder({ source: '3D shop', items: cart.map((l) => ({ name: l.name, qty: qtyTxt(l), amount: lineAmount(l) })), total: known, note: unknown ? 'Some items priced at counter' : '' }); };
   m.querySelectorAll('.x').forEach((b) => (b.onclick = () => { cart.splice(+b.dataset.i, 1); saveCart(); renderMemo(); updateBadge(); }));
 }
 function waOrderLink() {

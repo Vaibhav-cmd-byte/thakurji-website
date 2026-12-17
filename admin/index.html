@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5A1327">
+<title>Admin · Thakur Ji Sweets</title>
+<link rel="icon" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--maroon:#5A1327;--berry:#9e1b32;--pine:#0f2a1e;--gold:#c9a24e;--gold-l:#ecd38c;--cream:#fbf5e8;--cream2:#f3e9d2;--ink:#22160e;--ink2:#6b5a49;--line:#e4d6b6;--ok:#1f7a4a;--warn:#b86e00;--r:14px;--sans:'Manrope',system-ui,sans-serif;--serif:'Cormorant Garamond',Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{font:15px/1.45 var(--sans);background:var(--cream);color:var(--ink);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:0;z-index:20;background:var(--maroon);color:var(--cream);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:10px;height:60px}
+.bar img{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--gold)}
+.bar b{font:700 22px var(--serif);line-height:1}
+.bar small{display:block;font-size:11px;color:var(--gold-l);letter-spacing:.06em;text-transform:uppercase}
+.bar .sp{flex:1}
+.ghost{white-space:nowrap;text-decoration:none;background:none;border:1.5px solid rgba(236,211,140,.6);color:var(--gold-l);border-radius:99px;padding:7px 14px;font-weight:700;font-size:13px}
+nav.tabs{display:flex;gap:4px}
+nav.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:rgba(251,245,232,.75);padding:10px 6px 9px;font-weight:800;font-size:14px}
+nav.tabs button[aria-selected="true"]{color:#fff;border-color:var(--gold)}
+nav.tabs .n{display:inline-block;min-width:20px;padding:1px 6px;margin-left:6px;border-radius:99px;background:var(--gold);color:var(--maroon);font-size:12px}
+main{padding:16px 0 120px}
+h1,h2{font-family:var(--serif);font-weight:700;color:var(--maroon);line-height:1.1}
+h2{font-size:26px;margin:22px 0 10px}
+.muted{color:var(--ink2);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:9px 16px;border-radius:99px;border:1.5px solid var(--pine);background:none;color:var(--pine);font-weight:800;font-size:14px;text-decoration:none}
+.btn.fill{background:var(--pine);color:var(--cream)}
+.btn.maroon{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.btn.sm{min-height:34px;padding:5px 12px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* login */
+.login{max-width:380px;margin:9vh auto 0;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:26px 22px;box-shadow:0 20px 50px rgba(34,22,14,.08);text-align:center}
+.login img{width:84px;height:84px;border-radius:50%;border:3px solid var(--gold);margin-bottom:10px}
+.login h1{font-size:32px}
+.login form{text-align:left;margin-top:18px;display:grid;gap:10px}
+label{font-weight:700;font-size:13px;color:var(--ink2)}
+input[type=email],input[type=password],input[type=text],input[type=number],input[type=tel],select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.err{color:var(--berry);font-weight:700;font-size:13px;min-height:18px}
+.setup{max-width:560px;margin:8vh auto 0;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:24px}
+.setup ol{margin:12px 0 0 20px;display:grid;gap:6px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:12px}
+.stat b{display:block;font:700 28px var(--serif);color:var(--maroon);line-height:1}
+.stat span{font-size:12px;color:var(--ink2);font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.chips button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font-weight:800;font-size:13px}
+.chips button[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:#fff}
+
+/* orders */
+.orders{display:grid;gap:12px;margin-top:8px}
+.order{background:#fff;border:1.5px solid var(--line);border-left:6px solid var(--gold);border-radius:var(--r);padding:14px}
+.order.st-new{border-left-color:var(--berry);animation:pop .5s}
+.order.st-confirmed{border-left-color:var(--warn)}
+.order.st-ready{border-left-color:#2a6fb0}
+.order.st-done{border-left-color:var(--ok);opacity:.85}
+.order.st-cancelled{border-left-color:#999;opacity:.6}
+@keyframes pop{from{transform:scale(.98);background:#fff4d6}}
+.oh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.oh .who{font-weight:800;font-size:17px}
+.oh .t{color:var(--ink2);font-size:12.5px}
+.badge{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--cream2);color:var(--ink2)}
+.badge.new{background:var(--berry);color:#fff}
+.oh .sp{flex:1}
+.items{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:14px}
+.items td{padding:5px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+.items td:last-child{text-align:right;white-space:nowrap;padding-left:10px}
+.items tr.tot td{border:0;font-weight:800;font-size:16px;padding-top:8px}
+.note{background:var(--cream);border-radius:10px;padding:8px 10px;font-size:13px;margin:6px 0}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.empty{text-align:center;padding:40px 10px;color:var(--ink2)}
+
+/* menu */
+.row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.row.off{opacity:.55}
+.row.changed{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,162,78,.25)}
+.th{width:52px;height:52px;border-radius:10px;overflow:hidden;background:var(--cream2);display:grid;place-items:center;font-size:12px;text-align:center;color:var(--maroon);font-weight:700}
+.th img{width:100%;height:100%;object-fit:cover}
+.nm{font-weight:800;font-size:16px}
+.nm small{font-weight:600;color:var(--ink2);margin-left:6px}
+.prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.pf label{display:block;font-size:12px;margin-bottom:3px}
+.pf .in{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.pf .in span{padding:0 4px 0 10px;color:var(--ink2);font-weight:700}
+.pf .in input{border:0;border-radius:0;padding:9px 6px;outline:0}
+.pf .in em{font-style:normal;font-size:12px;color:var(--ink2);padding:0 10px 0 2px;white-space:nowrap}
+.pf .def{font-size:11px;color:var(--ink2);margin-top:2px}
+.tg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:99px;padding:6px 12px 6px 8px;font-weight:700;font-size:13px;background:#fff;cursor:pointer;user-select:none}
+.sw input{appearance:none;-webkit-appearance:none;width:34px;height:20px;border-radius:99px;background:#cfc4ad;position:relative;transition:background .2s;cursor:pointer}
+.sw input:after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.sw input:checked{background:var(--berry)}
+.sw input:checked:after{left:16px}
+.addf{background:#fff;border:1.5px dashed var(--gold);border-radius:var(--r);padding:14px;display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.addf .full{grid-column:1/-1}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--pine);color:var(--cream);padding:12px 14px calc(12px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s}
+.savebar.on{transform:none}
+.savebar .wrap{display:flex;align-items:center;gap:10px}
+.savebar .sp{flex:1;font-weight:700}
+.savebar .btn{border-color:var(--gold-l);color:var(--gold-l)}
+.savebar .btn.fill{background:var(--gold);border-color:var(--gold);color:var(--pine)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-weight:700;font-size:14px;opacity:0;transition:.25s;z-index:40;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+@media (max-width:560px){.bar b{font-size:18px}.bar img{width:32px;height:32px}.ghost{padding:6px 10px;font-size:12px}.stats .stat b{font-size:23px}.addf{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- setup needed -->
+<div class="wrap" id="vSetup" hidden>
+  <div class="setup">
+    <h1>Admin needs one-time setup</h1>
+    <p class="muted" style="margin-top:8px">Firebase is not connected yet. Follow <b>ADMIN-SETUP.md</b> in the website repo:</p>
+    <ol>
+      <li>Create a free Firebase project.</li>
+      <li>Turn on Firestore and Email/Password login, add your admin user.</li>
+      <li>Paste the web config into <code>experience/js/firebase-config.js</code>.</li>
+      <li>Paste <code>firestore.rules</code> (with your email) into Firestore → Rules.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- login -->
+<div class="wrap" id="vLogin" hidden>
+  <div class="login">
+    <img src="../logo.jpg" alt="">
+    <h1>Thakur Ji Sweets</h1>
+    <p class="muted">Admin login · एडमिन लॉगिन</p>
+    <form id="fLogin">
+      <div><label for="em">Email</label><input id="em" type="email" autocomplete="username" required></div>
+      <div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+      <div class="err" id="lErr"></div>
+      <button class="btn maroon" type="submit" id="lBtn">Log in</button>
+      <button class="btn sm" type="button" id="forgot" style="border:0">Forgot password?</button>
+    </form>
+  </div>
+</div>
+
+<!-- app -->
+<div id="vApp" hidden>
+  <header>
+    <div class="wrap bar"><img src="../logo.jpg" alt=""><div><b>Thakur Ji Sweets</b><small>Admin</small></div><span class="sp"></span><a class="ghost" href="../" target="_blank" rel="noopener">Site ↗</a><button class="ghost" id="logout">Log out</button></div>
+    <div class="wrap"><nav class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="orders">Orders<span class="n" id="newN" hidden>0</span></button><button role="tab" aria-selected="false" data-t="menu">Menu &amp; prices</button></nav></div>
+  </header>
+  <main class="wrap">
+    <section id="tOrders">
+      <div class="stats">
+        <div class="stat"><b id="sNew">0</b><span>New · नए</span></div>
+        <div class="stat"><b id="sToday">0</b><span>Today · आज</span></div>
+        <div class="stat"><b id="sAmt">₹0</b><span>Today's value</span></div>
+      </div>
+      <div class="chips" id="fChips"></div>
+      <div class="orders" id="oList"><div class="empty">Loading orders…</div></div>
+      <p class="muted" style="margin-top:14px;text-align:center">Keep this page open and you'll hear a chime when a new order comes in.</p>
+    </section>
+
+    <section id="tMenu" hidden>
+      <div class="tools">
+        <p class="muted" style="max-width:60ch">Change a price, tap Save, and the website and 3D shop update for every customer. Empty price box = back to the original price.</p>
+        <button class="btn sm" id="allAvail">Mark everything available</button>
+      </div>
+      <div id="mList"></div>
+      <h2>Add a new item</h2>
+      <form class="addf" id="fAdd">
+        <div><label for="aName">Name (English)</label><input id="aName" type="text" maxlength="40" required placeholder="e.g. Gajar Halwa"></div>
+        <div><label for="aHi">Name (Hindi)</label><input id="aHi" type="text" maxlength="40" placeholder="गाजर हलवा"></div>
+        <div><label for="aWhere">Section</label><select id="aWhere"><option value="counter">Counter sweets</option><option value="bowls">Syrup sweets</option><option value="halwai">Snacks</option></select></div>
+        <div><label for="aUnit">Sold per</label><select id="aUnit"><option value="kg">kg</option><option value="pc">piece</option><option value="plate">plate</option></select></div>
+        <div><label for="aPrice">Price ₹ (leave empty = ask at counter)</label><input id="aPrice" type="number" min="0" step="1" inputmode="numeric"></div>
+        <div><label for="aTag">Small tag</label><input id="aTag" type="text" maxlength="40" placeholder="e.g. Winter special"></div>
+        <div class="full"><label for="aDesc">One-line description</label><input id="aDesc" type="text" maxlength="140" placeholder="Slow-cooked carrots, khoya and ghee."></div>
+        <div class="full"><button class="btn fill" type="submit">+ Add item</button> <span class="muted">New items show on the homepage menu and hamper (not on the 3D trays). Tap Save after adding.</span></div>
+      </form>
+    </section>
+  </main>
+  <div class="savebar" id="saveBar"><div class="wrap"><span class="sp" id="saveTxt">Unsaved changes</span><button class="btn sm" id="undo">Undo</button><button class="btn sm fill" id="save">Save &amp; publish</button></div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { FIREBASE } from '../experience/js/firebase-config.js';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rupee = (n) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600); };
+const show = (id) => ['vSetup', 'vLogin', 'vApp'].forEach((v) => ($('#' + v).hidden = v !== id));
+
+if (!FIREBASE.apiKey || !FIREBASE.projectId) { show('vSetup'); await new Promise(() => {}); }
+
+const V = '10.12.2';
+const [{ initializeApp }, A, F, { PRODUCTS_BASE }] = await Promise.all([
+  import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+  import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+  import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
+  import('../experience/js/content.js'),
+]);
+const app = initializeApp(FIREBASE);
+const auth = A.getAuth(app);
+const db = F.getFirestore(app);
+
+/* ── login ── */
+$('#fLogin').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('#lErr').textContent = ''; $('#lBtn').disabled = true;
+  try { await A.signInWithEmailAndPassword(auth, $('#em').value.trim(), $('#pw').value); }
+  catch (err) { $('#lErr').textContent = /too-many/.test(err.code) ? 'Too many tries. Wait a few minutes.' : 'Wrong email or password.'; }
+  $('#lBtn').disabled = false;
+});
+$('#forgot').addEventListener('click', async () => {
+  const em = $('#em').value.trim(); if (!em) { $('#lErr').textContent = 'Type your email first.'; return; }
+  try { await A.sendPasswordResetEmail(auth, em); } catch {}
+  $('#lErr').textContent = 'If this email is an admin, a reset link has been sent.';
+});
+$('#logout').addEventListener('click', () => A.signOut(auth));
+
+let unsub = null;
+A.onAuthStateChanged(auth, (u) => {
+  if (unsub) { unsub(); unsub = null; }
+  if (!u) { show('vLogin'); return; }
+  show('vApp'); startOrders(); loadMenu();
+});
+
+/* ── tabs ── */
+document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('nav.tabs button').forEach((x) => x.setAttribute('aria-selected', x === b));
+  $('#tOrders').hidden = b.dataset.t !== 'orders'; $('#tMenu').hidden = b.dataset.t !== 'menu';
+  $('#saveBar').classList.toggle('on', b.dataset.t === 'menu' && dirty());
+}));
+
+/* ═════════ ORDERS ═════════ */
+const STATUS = [['new', 'New'], ['confirmed', 'Confirmed'], ['ready', 'Ready'], ['done', 'Done'], ['cancelled', 'Cancelled']];
+let orders = [], filter = 'open', seen = null;
+const FILTERS = [['open', 'Open'], ...STATUS, ['all', 'All']];
+$('#fChips').innerHTML = FILTERS.map(([k, t]) => `<button aria-pressed="${k === filter}" data-f="${k}">${t}</button>`).join('');
+$('#fChips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; $('#fChips').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); renderOrders(); });
+
+function chime() {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1175, 1568].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+      const t = ac.currentTime + i * 0.16; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); o.start(t); o.stop(t + 0.4); });
+  } catch {}
+  if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+}
+
+function startOrders() {
+  const q = F.query(F.collection(db, 'orders'), F.orderBy('createdAt', 'desc'), F.limit(300));
+  unsub = F.onSnapshot(q, (snap) => {
+    orders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const ids = new Set(orders.filter((o) => o.status === 'new').map((o) => o.id));
+    if (seen && [...ids].some((id) => !seen.has(id))) { chime(); toast('New order received!'); }
+    seen = ids; renderOrders();
+  }, (err) => {
+    $('#oList').innerHTML = `<div class="empty">${err.code === 'permission-denied' ? 'This login is not an admin. Check the email in firestore.rules.' : 'Could not load orders: ' + esc(err.message)}</div>`;
+  });
+}
+
+const toDate = (o) => (o.createdAt?.toDate ? o.createdAt.toDate() : new Date(o.createdAt || 0));
+const istDay = (d) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+function when(d) {
+  const mins = Math.round((Date.now() - d) / 60000);
+  const time = d.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
+  if (mins < 1) return 'just now'; if (mins < 60) return `${mins} min ago · ${time}`;
+  return istDay(d) === istDay(new Date()) ? `Today ${time}` : d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' }) + ' ' + time;
+}
+
+function renderOrders() {
+  const today = istDay(new Date());
+  const todays = orders.filter((o) => istDay(toDate(o)) === today && o.status !== 'cancelled');
+  const nNew = orders.filter((o) => o.status === 'new').length;
+  $('#sNew').textContent = nNew; $('#sToday').textContent = todays.length; $('#sAmt').textContent = rupee(todays.reduce((s, o) => s + (o.total || 0), 0));
+  $('#newN').hidden = !nNew; $('#newN').textContent = nNew;
+  document.title = (nNew ? `(${nNew}) ` : '') + 'Admin · Thakur Ji Sweets';
+  const list = orders.filter((o) => filter === 'all' || (filter === 'open' ? ['new', 'confirmed', 'ready'].includes(o.status) : o.status === filter));
+  if (!list.length) { $('#oList').innerHTML = `<div class="empty">${orders.length ? 'No orders here.' : 'No orders yet. They will appear here the moment a customer sends a hamper or 3D-shop order.'}</div>`; return; }
+  $('#oList').innerHTML = list.map((o) => {
+    const ph = (o.phone || '').replace(/\D/g, '').slice(-10);
+    const items = (o.items || []).map((i) => `<tr><td>${esc(i.name)} · ${esc(i.qty)}</td><td>${i.amount == null ? 'at counter' : rupee(i.amount)}</td></tr>`).join('');
+    const next = { new: ['confirmed', '✓ Confirm'], confirmed: ['ready', 'Ready for pickup'], ready: ['done', 'Delivered / Done'] }[o.status];
+    const waText = encodeURIComponent(`Namaste ${o.name || ''}! Thakur Ji Sweets here, about your order of ${rupee(o.total)}. `);
+    return `<article class="order st-${esc(o.status)}" data-id="${esc(o.id)}">
+      <div class="oh"><span class="who">${esc(o.name || 'Customer (via WhatsApp)')}</span><span class="badge ${o.status === 'new' ? 'new' : ''}">${esc(o.status)}</span><span class="sp"></span><span class="t">${when(toDate(o))} · ${esc(o.source || 'website')}</span></div>
+      ${ph ? `<div class="muted" style="margin-top:3px">📞 ${esc(o.phone)}</div>` : '<div class="muted" style="margin-top:3px">No number given, check WhatsApp for this order.</div>'}
+      <table class="items">${items}<tr class="tot"><td>Total</td><td>${rupee(o.total)}</td></tr></table>
+      ${o.note ? `<div class="note">${esc(o.note)}</div>` : ''}
+      <div class="acts">
+        ${next ? `<button class="btn sm fill" data-s="${next[0]}">${next[1]}</button>` : ''}
+        ${ph ? `<a class="btn sm" href="tel:+91${ph}">Call</a><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/91${ph}?text=${waText}">WhatsApp</a>` : ''}
+        ${o.status !== 'cancelled' && o.status !== 'done' ? `<button class="btn sm" data-s="cancelled" style="border-color:#bbb;color:#777">Cancel</button>` : ''}
+        ${o.status === 'cancelled' || o.status === 'done' ? `<button class="btn sm" data-del style="border-color:#bbb;color:#777">Delete</button>` : ''}
+      </div></article>`;
+  }).join('');
+}
+$('#oList').addEventListener('click', async (e) => {
+  const card = e.target.closest('.order'); if (!card) return; const ref = F.doc(db, 'orders', card.dataset.id);
+  const s = e.target.closest('[data-s]'); const del = e.target.closest('[data-del]');
+  try {
+    if (s) { await F.updateDoc(ref, { status: s.dataset.s, updatedAt: F.serverTimestamp() }); toast('Marked ' + s.dataset.s); }
+    if (del) {
+      if (del.dataset.sure) { await F.deleteDoc(ref); toast('Order deleted'); }
+      else { del.dataset.sure = '1'; del.textContent = 'Tap again to delete'; setTimeout(() => { delete del.dataset.sure; del.textContent = 'Delete'; }, 3000); }
+    }
+  } catch (err) { toast('Could not update: ' + (err.code || err.message)); }
+});
+
+/* ═════════ MENU ═════════ */
+// saved = what is live; draft = what is on screen
+let saved = { items: {}, added: [] }, draft = structuredClone(saved);
+const MENU_REF = F.doc(db, 'settings', 'menu');
+const GROUPS = [['counter', 'Counter sweets'], ['bowls', 'Syrup sweets'], ['gift', 'Thali'], ['halwai', 'Snacks']];
+const variantsOf = (p) => [...new Map(p.opts.filter((o) => o.name).map((o) => [o.name, o.price])).entries()];
+const unitWord = (u) => ({ pc: 'piece', plate: 'plate', thali: 'thali' }[u] || 'kg');
+const clean = (m) => {
+  const out = { items: {}, added: m.added.map((a) => ({ ...a, price: a.price === '' || a.price == null ? null : +a.price })) };
+  for (const p of PRODUCTS_BASE) {
+    const o = m.items[p.id]; if (!o) continue; const c = {};
+    if (o.hidden) c.hidden = true; if (o.soldOut) c.soldOut = true;
+    const vs = variantsOf(p);
+    if (vs.length) { const v = {}; for (const [n, def] of vs) { const x = o.v?.[n]; if (x !== '' && x != null && +x !== def) v[n] = +x; } if (Object.keys(v).length) c.v = v; }
+    else if (o.price !== '' && o.price != null && +o.price !== p.price) c.price = +o.price;
+    if (Object.keys(c).length) out.items[p.id] = c;
+  }
+  return out;
+};
+const dirty = () => JSON.stringify(clean(draft)) !== JSON.stringify(clean(saved));
+const markDirty = () => { const d = dirty(); $('#saveBar').classList.toggle('on', d && !$('#tMenu').hidden); };
+
+async function loadMenu() {
+  try {
+    const s = await F.getDoc(MENU_REF);
+    const m = s.exists() ? JSON.parse(s.data().data || '{}') : {};
+    saved = { items: m.items || {}, added: m.added || [] };
+  } catch (err) { toast('Could not load menu: ' + (err.code || err.message)); }
+  draft = structuredClone(saved); renderMenu(); markDirty();
+}
+
+function priceField(id, label, val, def, unit) {
+  return `<div class="pf"><label for="${id}">${esc(label)}</label><div class="in"><span>₹</span><input id="${id}" type="number" min="0" step="1" inputmode="numeric" value="${val ?? ''}" placeholder="${def ?? 'counter'}"><em>/ ${unitWord(unit)}</em></div>${def != null ? `<div class="def">Original ₹${def}</div>` : ''}</div>`;
+}
+const toggles = (key, o) => `<div class="tg"><label class="sw"><input type="checkbox" data-k="${key}" data-f="soldOut" ${o.soldOut ? 'checked' : ''}>Sold out today</label><label class="sw"><input type="checkbox" data-k="${key}" data-f="hidden" ${o.hidden ? 'checked' : ''}>Hide from site</label>${key.startsWith('a:') ? `<button type="button" class="btn sm" data-rm="${esc(key.slice(2))}" style="border-color:#bbb;color:#777">Remove item</button>` : ''}</div>`;
+
+function renderMenu() {
+  let h = '';
+  for (const [g, title] of GROUPS) {
+    const ps = PRODUCTS_BASE.filter((p) => p.where === g); const ad = draft.added.filter((a) => a.where === g);
+    if (!ps.length && !ad.length) continue;
+    h += `<h2>${title}</h2>`;
+    for (const p of ps) {
+      const o = draft.items[p.id] || {}; const vs = variantsOf(p);
+      const fields = vs.length
+        ? vs.map(([n, def], k) => priceField(`p_${p.id}_${k}`, n, o.v?.[n] ?? def, def, p.unit)).join('')
+        : priceField(`p_${p.id}`, 'Price', o.price ?? p.price, p.price, p.unit);
+      const img = p.img ? `<img src="../experience/img/${esc(p.img)}" alt="" loading="lazy">` : esc(p.hi);
+      h += `<div class="row ${o.hidden || o.soldOut ? 'off' : ''}" data-id="${esc(p.id)}"><div class="th">${img}</div><div><div class="nm">${esc(p.name)}<small>${esc(p.hi)}</small></div><div class="prices">${fields}</div>${toggles(p.id, o)}</div></div>`;
+    }
+    for (const a of ad) {
+      h += `<div class="row ${a.hidden || a.soldOut ? 'off' : ''}" data-add="${esc(a.id)}"><div class="th">${esc(a.hi || a.name)}</div><div><div class="nm">${esc(a.name)}<small>${esc(a.hi || '')} · added by you</small></div><div class="prices">${priceField('a_' + a.id, 'Price', a.price, null, a.unit)}</div>${toggles('a:' + a.id, a)}</div></div>`;
+    }
+  }
+  $('#mList').innerHTML = h;
+  // highlight rows that differ from what is live
+  const live = clean(saved), now = clean(draft);
+  $('#mList').querySelectorAll('.row[data-id]').forEach((r) => r.classList.toggle('changed', JSON.stringify(live.items[r.dataset.id]) !== JSON.stringify(now.items[r.dataset.id])));
+}
+
+$('#mList').addEventListener('input', (e) => {
+  const inp = e.target; if (inp.type !== 'number') return;
+  const row = inp.closest('.row');
+  if (row.dataset.add) { const a = draft.added.find((x) => x.id === row.dataset.add); a.price = inp.value; }
+  else {
+    const p = PRODUCTS_BASE.find((x) => x.id === row.dataset.id); const o = (draft.items[p.id] ||= {}); const vs = variantsOf(p);
+    if (vs.length) { const k = +inp.id.split('_').pop(); (o.v ||= {})[vs[k][0]] = inp.value; } else o.price = inp.value;
+    const live = clean(saved), now = clean(draft);
+    row.classList.toggle('changed', JSON.stringify(live.items[p.id]) !== JSON.stringify(now.items[p.id]));
+  }
+  markDirty();
+});
+$('#mList').addEventListener('change', (e) => {
+  const c = e.target; if (c.type !== 'checkbox') return;
+  const k = c.dataset.k;
+  const o = k.startsWith('a:') ? draft.added.find((x) => x.id === k.slice(2)) : (draft.items[k] ||= {});
+  o[c.dataset.f] = c.checked; c.closest('.row').classList.toggle('off', !!(o.hidden || o.soldOut));
+  markDirty();
+});
+$('#mList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to remove'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Remove item'; }, 3000); return; }
+  draft.added = draft.added.filter((a) => a.id !== b.dataset.rm); renderMenu(); markDirty();
+});
+$('#allAvail').addEventListener('click', () => {
+  for (const o of Object.values(draft.items)) delete o.soldOut;
+  for (const a of draft.added) delete a.soldOut;
+  renderMenu(); markDirty(); toast(dirty() ? 'All items available, tap Save' : 'Everything is already available');
+});
+$('#fAdd').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = $('#aName').value.trim(); if (!name) return;
+  draft.added.push({ id: 'x' + Date.now().toString(36), name, hi: $('#aHi').value.trim(), where: $('#aWhere').value, unit: $('#aUnit').value,
+    price: $('#aPrice').value === '' ? null : +$('#aPrice').value, tag: $('#aTag').value.trim() || 'New', desc: $('#aDesc').value.trim() });
+  e.target.reset(); renderMenu(); markDirty(); toast(name + ' added, tap Save to publish');
+});
+$('#undo').addEventListener('click', () => { draft = structuredClone(saved); renderMenu(); markDirty(); });
+$('#save').addEventListener('click', async () => {
+  const bad = [...$('#mList').querySelectorAll('input[type=number]')].find((i) => i.value !== '' && (+i.value < 0 || +i.value > 100000));
+  if (bad) { bad.focus(); toast('Please check that price'); return; }
+  const btn = $('#save'); btn.disabled = true; $('#saveTxt').textContent = 'Saving…';
+  try {
+    const data = clean(draft);
+    await F.setDoc(MENU_REF, { data: JSON.stringify(data), updatedAt: F.serverTimestamp(), updatedBy: auth.currentUser.email });
+    saved = structuredClone(data); draft = structuredClone(data); renderMenu(); markDirty();
+    toast('Saved! The website now shows the new menu.');
+  } catch (err) { toast(err.code === 'permission-denied' ? 'Not allowed: is your email in firestore.rules?' : 'Save failed: ' + (err.code || err.message)); }
+  btn.disabled = false; $('#saveTxt').textContent = 'Unsaved changes';
+});
+addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>

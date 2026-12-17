@@ -3,7 +3,12 @@
 //  in this one file and the 3D tags, cards and bill all update.
 //  price: number = rupees per kg (unit 'kg') or per piece (unit 'pc')
 //  price: null   = shown as "Price at counter"
+//  The admin page (/admin/) can override prices, mark items sold
+//  out or hidden, and add new items. Those live changes are applied
+//  at the bottom of this file; the values here stay the defaults.
 // ─────────────────────────────────────────────────────────────
+import { loadMenu } from './live.js';
+
 export const SHOP = {
   name: 'Thakur Ji Sweets',
   hindi: 'ठाकुर जी स्वीट्स',
@@ -77,3 +82,38 @@ export const PRODUCTS = [
 
 // Baina box for weddings: customised, so it is an enquiry only (WhatsApp)
 export const BAINA = { name: 'Baina Box', hi: 'बैना बॉक्स', desc: 'Customised wedding baina boxes — your choice of sweets, quantity and packing. Price on request.' };
+
+// ── defaults snapshot (used by the admin page) ──
+export const PRODUCTS_BASE = JSON.parse(JSON.stringify(PRODUCTS));
+
+// ── live menu from the admin page ──
+// m = { items: { id: { price, hidden, soldOut, v: { variantName: price } } }, added: [ {id, where, name, hi, tag, unit, price, desc} ] }
+export function applyMenu(list, m) {
+  if (!m) return list;
+  const num = (x) => (x === '' || x === null || x === undefined || !isFinite(+x) ? null : +x);
+  for (const p of list) {
+    const o = m.items?.[p.id]; if (!o) continue;
+    if (o.hidden) p.hidden = true;
+    if (o.soldOut) p.soldOut = true;
+    const named = p.opts.filter((x) => x.name);
+    if (named.length) {
+      for (const x of named) { const np = num(o.v?.[x.name]); if (np != null) x.price = np; }
+      const ps = [...new Set(named.map((x) => x.price))].sort((a, b) => a - b);
+      p.price = ps[0]; if (ps.length > 1) p.price2 = ps[ps.length - 1]; else delete p.price2;
+    } else if ('price' in o) {
+      const np = num(o.price);
+      if (np != null) p.price = np;
+    }
+  }
+  for (const a of m.added || []) {
+    if (!a || !a.name || !a.id) continue;
+    const unit = ['kg', 'pc', 'plate'].includes(a.unit) ? a.unit : 'kg';
+    const opts = unit === 'kg' ? KG : unit === 'pc' ? PCS([2, 4, 8, 12]) : [{ label: '1 plate', q: 1 }, { label: '2 plates', q: 2 }];
+    list.push({ id: a.id, added: true, where: ['counter', 'bowls', 'halwai'].includes(a.where) ? a.where : 'counter', name: a.name, hi: a.hi || a.name,
+      tag: a.tag || 'New', img: null, unit, price: num(a.price), note: num(a.price) == null ? 'Ask at counter' : undefined, opts, desc: a.desc || '',
+      hidden: !!a.hidden, soldOut: !!a.soldOut });
+  }
+  return list;
+}
+
+applyMenu(PRODUCTS, await loadMenu());

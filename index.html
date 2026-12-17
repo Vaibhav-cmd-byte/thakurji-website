@@ -424,6 +424,8 @@ footer a:hover{color:#fff}
         </svg>
         <div class="chips" id="chips"><span class="empty">Your hamper is empty — add sweets from the list.</span></div>
         <div class="tot"><span>Estimated total</span><b id="htot">₹0</b></div>
+        <label for="hname">Your name</label><input id="hname" maxlength="60" autocomplete="name" placeholder="e.g. Rohit Sharma">
+        <label for="hphone">Mobile number</label><input id="hphone" type="tel" inputmode="tel" maxlength="14" autocomplete="tel" placeholder="10-digit mobile">
         <label for="hto">Gift for (optional)</label><input id="hto" maxlength="60" placeholder="e.g. Sharma family">
         <label for="hmsg">Christmas message on the card (optional)</label><textarea id="hmsg" maxlength="200" placeholder="Merry Christmas & a sweet New Year!"></textarea>
         <a class="btn berry" id="hsend" target="_blank" rel="noopener" href="https://wa.me/919389354113">Send hamper on WhatsApp</a>
@@ -544,6 +546,7 @@ footer a:hover{color:#fff}
 
 <script type="module">
 import { PRODUCTS } from './experience/js/content.js';
+import { saveOrder } from './experience/js/live.js';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rupee = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
@@ -610,7 +613,7 @@ if (document.documentElement.classList.contains('seen')) hidePre(); else { addEv
   const pickIds = ['chocokaju', 'boondi', 'jalebi', 'mewa', 'besan', 'dryfruit', 'mix', 'dfmix'];
   const spots = [[205, 205], [318, 230], [170, 320], [262, 300], [355, 345], [140, 435], [240, 420], [372, 450]];
   pickIds.forEach((id, i) => {
-    const p = PRODUCTS.find((x) => x.id === id); if (!p || !p.img) return;
+    const p = PRODUCTS.find((x) => x.id === id); if (!p || !p.img || p.hidden) return;
     const [x, yv] = spots[i]; const R = 30;
     s += `<g class="bauble" data-name="${esc(p.name)}${p.price ? ' · ' + rupee(p.price) + '/' + unitWord(p.unit) : ''}" style="animation-delay:${(i * 0.4).toFixed(1)}s" tabindex="0" role="img" aria-label="${esc(p.name)}">
       <line x1="${x}" y1="${yv - R - 14}" x2="${x}" y2="${yv - R}" stroke="url(#gold)" stroke-width="2"/>
@@ -639,7 +642,7 @@ if (document.documentElement.classList.contains('seen')) hidePre(); else { addEv
 /* ── hamper lines: every priced sweet (variants split out) ── */
 const LINES = [];
 for (const p of PRODUCTS) {
-  if (!p.price || p.where === 'halwai' || p.where === 'gift') continue;
+  if (!p.price || p.hidden || p.soldOut || p.where === 'halwai' || p.where === 'gift') continue;
   const named = p.opts.filter((o) => o.name);
   const variants = named.length ? [...new Map(named.map((o) => [o.name, o])).values()].map((o) => ({ name: o.name, price: o.price }))
     : p.id === 'mewa' ? [{ name: 'Choco Mewa Bite', price: p.price }, { name: 'Kaju Mewa Bite', price: p.price }] : [{ name: p.name, price: p.price }];
@@ -667,12 +670,20 @@ function renderHamper(added) {
   for (let k = 0; k < n; k++) f += `<circle cx="${62 + (k % 7) * 30 + (k > 6 ? 15 : 0)}" cy="${k > 6 ? 46 : 52}" r="13" fill="${cols[k % cols.length]}" stroke="#7a5a20" stroke-width="1"/>`;
   $('#hfill').innerHTML = f;
   const fab = $('#fab'); fab.classList.toggle('has', chosen.length > 0); $('#fabN').textContent = chosen.length;
-  const to = $('#hto').value.trim(), msg = $('#hmsg').value.trim();
-  const text = `Namaste Thakur Ji Sweets! I'd like a ${season === 'xmas' ? 'Christmas' : 'New Year'} gift hamper:\n${chosen.map((l) => `• ${l.name} — ${qtyTxt(l)} — ${rupee(amt(l))}`).join('\n')}\n\nEstimated total: ${rupee(total)}${to ? `\nGift for: ${to}` : ''}${msg ? `\nCard message: ${msg}` : ''}\n\n(Sent from thakurjisweets.com)`;
+  const to = $('#hto').value.trim(), msg = $('#hmsg').value.trim(), who = $('#hname').value.trim(), ph = $('#hphone').value.trim();
+  const text = `Namaste Thakur Ji Sweets! I'd like a ${season === 'xmas' ? 'Christmas' : 'New Year'} gift hamper:\n${chosen.map((l) => `• ${l.name} — ${qtyTxt(l)} — ${rupee(amt(l))}`).join('\n')}\n\nEstimated total: ${rupee(total)}${to ? `\nGift for: ${to}` : ''}${msg ? `\nCard message: ${msg}` : ''}${who ? `\nName: ${who}` : ''}${ph ? `\nMobile: ${ph}` : ''}\n\n(Sent from thakurjisweets.com)`;
   $('#hsend').href = `https://wa.me/${WA}?text=${encodeURIComponent(chosen.length ? text : `Namaste Thakur Ji Sweets! I'd like to order a gift hamper.`)}`;
   $('#fab').href = $('#hsend').href;
 }
-$('#hto').addEventListener('input', () => renderHamper(-1)); $('#hmsg').addEventListener('input', () => renderHamper(-1));
+['#hto', '#hmsg', '#hname', '#hphone'].forEach((id) => $(id).addEventListener('input', () => renderHamper(-1)));
+const sendOrder = () => {
+  const chosen = LINES.filter((l) => l.q); if (!chosen.length) return;
+  const to = $('#hto').value.trim(), msg = $('#hmsg').value.trim();
+  saveOrder({ name: $('#hname').value.trim(), phone: $('#hphone').value.trim(), source: season === 'xmas' ? 'Christmas hamper' : 'New Year hamper',
+    items: chosen.map((l) => ({ name: l.name, qty: qtyTxt(l), amount: amt(l) })), total: chosen.reduce((s, l) => s + amt(l), 0),
+    note: [to && 'Gift for: ' + to, msg && 'Card: ' + msg].filter(Boolean).join(' · ') });
+};
+$('#hsend').addEventListener('click', sendOrder); $('#fab').addEventListener('click', sendOrder);
 renderHamper(-1);
 document.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => { addByName(b.dataset.quick); b.textContent = '✓ Added'; setTimeout(() => (b.textContent = '+ ' + b.dataset.quick.split(' ')[0] + ' to hamper'), 1600); }));
 
@@ -705,8 +716,8 @@ document.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('cli
   tabs.innerHTML = groups.map(([g, t], i) => `<button role="tab" aria-selected="${i === 0}" data-g="${g}">${t}</button>`).join('');
   const show = (g) => {
     tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.g === g));
-    cards.innerHTML = PRODUCTS.filter((p) => inGroup(p, g)).map((p) => `<article class="card"><div class="pic">${pic(p)}</div><div class="bd"><span class="tg">${esc(p.tag)}</span><h3>${esc(p.name)}</h3><span class="hi">${esc(p.hi)}</span><p>${esc(p.desc)}</p>
-      <div class="ft"><span class="pr">${priceOf(p)}</span><a class="order" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(`Namaste! I'd like to order ${p.name} from Thakur Ji Sweets.`)}">Order</a></div></div></article>`).join('');
+    cards.innerHTML = PRODUCTS.filter((p) => inGroup(p, g) && !p.hidden).map((p) => `<article class="card"><div class="pic">${pic(p)}</div><div class="bd"><span class="tg">${esc(p.tag)}</span><h3>${esc(p.name)}</h3><span class="hi">${esc(p.hi)}</span><p>${esc(p.desc)}</p>
+      <div class="ft"><span class="pr">${priceOf(p)}</span>${p.soldOut ? '<span class="order" style="background:#9a8f80">Sold out today</span>' : ''}<a${p.soldOut ? ' hidden' : ''} class="order" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(`Namaste! I'd like to order ${p.name} from Thakur Ji Sweets.`)}">Order</a></div></div></article>`).join('');
   };
   tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.g); });
   show('counter');
